@@ -1,21 +1,28 @@
 import { Link } from "wouter";
 import { useGetSummary, useGetActivityFeed } from "@workspace/api-client-react";
-import { StatusBadge, StatusDot } from "@/components/status-badge";
-import { MapPin, Clock, Search, ArrowRight, Users, Building2, ClipboardList, TrendingUp } from "lucide-react";
+import { StatusBadge } from "@/components/status-badge";
+import { MapPin, Clock, Search, ArrowRight, Users, Building2, ClipboardList, TrendingUp, MessageSquare, CheckCircle, Eye } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatDistanceToNow } from "date-fns";
+
+const STATUS_BAR: Record<string, string> = {
+  fast: "bg-emerald-500",
+  online: "bg-blue-500",
+  slow: "bg-amber-500",
+  offline: "bg-red-500",
+  closed: "bg-slate-400",
+};
 
 export default function Home() {
   const { data: summary, isLoading: isLoadingSummary } = useGetSummary();
   const { data: feed, isLoading: isLoadingFeed } = useGetActivityFeed();
 
   return (
-    <div className="space-y-10 animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div className="space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-500">
 
       {/* Hero */}
       <section className="relative rounded-3xl overflow-hidden shadow-xl bg-gradient-to-br from-blue-700 via-blue-600 to-indigo-700 text-white">
         <div className="hero-pattern absolute inset-0 pointer-events-none" />
-        {/* Decorative blobs */}
         <div className="absolute -top-20 -right-20 w-80 h-80 bg-white/10 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute -bottom-16 -left-10 w-56 h-56 bg-indigo-400/20 rounded-full blur-2xl pointer-events-none" />
 
@@ -61,7 +68,7 @@ export default function Home() {
         </div>
       ) : summary && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="bg-white rounded-2xl border border-border shadow-sm p-5 flex flex-col gap-3">
+          <div className="bg-white rounded-2xl border border-border shadow-sm p-5 flex flex-col gap-3" data-testid="stat-barangays">
             <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center">
               <Building2 className="w-5 h-5 text-blue-600" />
             </div>
@@ -85,7 +92,7 @@ export default function Home() {
             </div>
             <div>
               <p className="text-3xl font-extrabold text-foreground">{summary.totalReports}</p>
-              <p className="text-xs text-muted-foreground font-semibold uppercase tracking-wider mt-0.5">Reports</p>
+              <p className="text-xs text-muted-foreground font-semibold uppercase tracking-wider mt-0.5">Community Reports</p>
             </div>
           </div>
           <div className="bg-white rounded-2xl border border-border shadow-sm p-5 flex flex-col gap-3">
@@ -116,6 +123,49 @@ export default function Home() {
         </div>
       )}
 
+      {/* How it works */}
+      <div className="space-y-5">
+        <h2 className="text-2xl font-extrabold tracking-tight">How it works</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="bg-white border border-border rounded-2xl p-6 flex flex-col gap-4 shadow-sm">
+            <div className="w-12 h-12 rounded-2xl bg-blue-600 flex items-center justify-center shadow-md">
+              <Search className="w-6 h-6 text-white" />
+            </div>
+            <div>
+              <p className="text-xs font-bold uppercase tracking-widest text-blue-600 mb-1">Step 1</p>
+              <h3 className="font-bold text-base text-foreground mb-1">Find your barangay</h3>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                Search for your barangay hall or LGU office from our growing directory of 73+ offices nationwide.
+              </p>
+            </div>
+          </div>
+          <div className="bg-white border border-border rounded-2xl p-6 flex flex-col gap-4 shadow-sm">
+            <div className="w-12 h-12 rounded-2xl bg-indigo-600 flex items-center justify-center shadow-md">
+              <Eye className="w-6 h-6 text-white" />
+            </div>
+            <div>
+              <p className="text-xs font-bold uppercase tracking-widest text-indigo-600 mb-1">Step 2</p>
+              <h3 className="font-bold text-base text-foreground mb-1">Check the status</h3>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                See real-time, community-reported wait times and service availability before you leave home.
+              </p>
+            </div>
+          </div>
+          <div className="bg-white border border-border rounded-2xl p-6 flex flex-col gap-4 shadow-sm">
+            <div className="w-12 h-12 rounded-2xl bg-emerald-600 flex items-center justify-center shadow-md">
+              <MessageSquare className="w-6 h-6 text-white" />
+            </div>
+            <div>
+              <p className="text-xs font-bold uppercase tracking-widest text-emerald-600 mb-1">Step 3</p>
+              <h3 className="font-bold text-base text-foreground mb-1">Share your report</h3>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                Already there? Help others by reporting the current line status — takes less than 10 seconds.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* Activity Feed */}
       <div className="space-y-5">
         <div className="flex items-center justify-between">
@@ -138,14 +188,7 @@ export default function Home() {
             feed.map((item) => (
               <Link key={item.id} href={`/services/${item.serviceId}`} data-testid={`feed-item-${item.id}`}>
                 <div className="group bg-white border border-border rounded-2xl shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer overflow-hidden flex">
-                  {/* Status accent bar */}
-                  <div className={`w-1.5 shrink-0 ${
-                    item.status === "fast" ? "bg-emerald-500" :
-                    item.status === "online" ? "bg-blue-500" :
-                    item.status === "slow" ? "bg-amber-500" :
-                    item.status === "offline" ? "bg-red-500" :
-                    "bg-slate-400"
-                  }`} />
+                  <div className={`w-1.5 shrink-0 ${STATUS_BAR[item.status] ?? "bg-slate-400"}`} />
                   <div className="flex-1 p-4 sm:p-5">
                     <div className="flex justify-between items-start gap-4">
                       <div className="space-y-1 min-w-0 flex-1">
@@ -195,7 +238,28 @@ export default function Home() {
             </div>
           )}
         </div>
+
+        <div className="text-center pt-2">
+          <Link href="/barangays" className="inline-flex items-center gap-2 text-sm font-semibold text-primary bg-white border border-border rounded-full px-5 py-2.5 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
+            Browse all barangays
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
       </div>
+
+      {/* SDG Banner */}
+      <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-100 rounded-2xl p-6 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+        <div className="w-12 h-12 rounded-2xl bg-blue-600 flex items-center justify-center shrink-0 shadow-md">
+          <CheckCircle className="w-6 h-6 text-white" />
+        </div>
+        <div>
+          <h3 className="font-bold text-foreground mb-0.5">Supporting SDG 11 — Sustainable Cities and Communities</h3>
+          <p className="text-sm text-muted-foreground leading-relaxed">
+            Pila-Pila improves access to community services and makes local governance more efficient for all Filipino citizens, regardless of where they live.
+          </p>
+        </div>
+      </div>
+
     </div>
   );
 }
