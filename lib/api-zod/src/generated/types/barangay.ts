@@ -9,8 +9,11 @@
 export interface Barangay {
   id: number;
   name: string;
+  /** barangay | municipality */
+  type: string;
   city: string;
   province: string;
+  region: string;
   /** @nullable */
   address?: string | null;
   /** @nullable */

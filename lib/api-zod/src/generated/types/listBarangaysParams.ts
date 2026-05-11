@@ -9,4 +9,6 @@
 export type ListBarangaysParams = {
   city?: string;
   search?: string;
+  region?: string;
+  type?: string;
 };

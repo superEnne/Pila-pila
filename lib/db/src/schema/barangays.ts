@@ -1,12 +1,14 @@
-import { pgTable, serial, text, real, integer, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, serial, text, real, timestamp } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
 export const barangaysTable = pgTable("barangays", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
+  type: text("type").notNull().default("barangay"), // 'barangay' | 'municipality'
   city: text("city").notNull(),
   province: text("province").notNull(),
+  region: text("region").notNull().default("NCR"),
   address: text("address"),
   lat: real("lat"),
   lng: real("lng"),

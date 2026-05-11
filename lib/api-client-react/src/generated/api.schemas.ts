@@ -12,8 +12,11 @@ export interface HealthStatus {
 export interface Barangay {
   id: number;
   name: string;
+  /** barangay | municipality */
+  type: string;
   city: string;
   province: string;
+  region: string;
   /** @nullable */
   address?: string | null;
   /** @nullable */
@@ -26,8 +29,10 @@ export interface Barangay {
 
 export interface BarangayInput {
   name: string;
+  type?: string;
   city: string;
   province: string;
+  region: string;
   address?: string;
   lat?: number;
   lng?: number;
@@ -124,4 +129,6 @@ export interface FeedItem {
 export type ListBarangaysParams = {
   city?: string;
   search?: string;
+  region?: string;
+  type?: string;
 };

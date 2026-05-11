@@ -21,13 +21,17 @@ export const HealthCheckResponse = zod.object({
 export const ListBarangaysQueryParams = zod.object({
   city: zod.coerce.string().optional(),
   search: zod.coerce.string().optional(),
+  region: zod.coerce.string().optional(),
+  type: zod.coerce.string().optional(),
 });
 
 export const ListBarangaysResponseItem = zod.object({
   id: zod.number(),
   name: zod.string(),
+  type: zod.string().describe("barangay | municipality"),
   city: zod.string(),
   province: zod.string(),
+  region: zod.string(),
   address: zod.string().nullish(),
   lat: zod.number().nullish(),
   lng: zod.number().nullish(),
@@ -41,8 +45,10 @@ export const ListBarangaysResponse = zod.array(ListBarangaysResponseItem);
  */
 export const CreateBarangayBody = zod.object({
   name: zod.string(),
+  type: zod.string().optional(),
   city: zod.string(),
   province: zod.string(),
+  region: zod.string(),
   address: zod.string().optional(),
   lat: zod.number().optional(),
   lng: zod.number().optional(),
@@ -58,8 +64,10 @@ export const GetBarangayParams = zod.object({
 export const GetBarangayResponse = zod.object({
   id: zod.number(),
   name: zod.string(),
+  type: zod.string().describe("barangay | municipality"),
   city: zod.string(),
   province: zod.string(),
+  region: zod.string(),
   address: zod.string().nullish(),
   lat: zod.number().nullish(),
   lng: zod.number().nullish(),

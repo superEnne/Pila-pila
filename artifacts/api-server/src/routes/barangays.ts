@@ -2,7 +2,7 @@ import { Router } from "express";
 import { db } from "@workspace/db";
 import { barangaysTable, servicesTable } from "@workspace/db";
 import { ListBarangaysQueryParams, CreateBarangayBody, GetBarangayParams } from "@workspace/api-zod";
-import { eq, ilike, count, or } from "drizzle-orm";
+import { eq, count, and, ilike, or, type SQL } from "drizzle-orm";
 
 const router = Router();
 
@@ -12,31 +12,52 @@ router.get("/barangays", async (req, res) => {
     res.status(400).json({ error: "Invalid query parameters" });
     return;
   }
-  const { city, search } = parseResult.data;
+  const { city, search, region, type } = parseResult.data;
 
-  const barangaysList = await db.select().from(barangaysTable);
+  const conditions: SQL[] = [];
+  if (city) conditions.push(ilike(barangaysTable.city, `%${city}%`));
+  if (region) conditions.push(eq(barangaysTable.region, region));
+  if (type) conditions.push(eq(barangaysTable.type, type));
+  if (search) {
+    const pattern = `%${search}%`;
+    const searchExpr = or(
+      ilike(barangaysTable.name, pattern),
+      ilike(barangaysTable.city, pattern),
+      ilike(barangaysTable.province, pattern),
+      ilike(barangaysTable.region, pattern),
+    );
+    if (searchExpr) conditions.push(searchExpr);
+  }
+  const whereClause = conditions.length ? and(...conditions) : undefined;
 
-  const filteredBarangays = barangaysList.filter((b) => {
-    if (city && !b.city.toLowerCase().includes(city.toLowerCase())) return false;
-    if (search) {
-      const s = search.toLowerCase();
-      if (!b.name.toLowerCase().includes(s) && !b.city.toLowerCase().includes(s) && !b.province.toLowerCase().includes(s)) return false;
-    }
-    return true;
-  });
+  const filteredBarangays = await db
+    .select()
+    .from(barangaysTable)
+    .where(whereClause);
 
-  const servicesCountRows = await db
-    .select({ barangayId: servicesTable.barangayId, count: count() })
-    .from(servicesTable)
-    .groupBy(servicesTable.barangayId);
-
-  const serviceCountMap = new Map(servicesCountRows.map((r) => [r.barangayId, Number(r.count)]));
+  // Aggregate service counts only for the matched offices.
+  const ids = filteredBarangays.map((b) => b.id);
+  let serviceCountMap = new Map<number, number>();
+  if (ids.length > 0) {
+    const rows = await db
+      .select({ barangayId: servicesTable.barangayId, count: count() })
+      .from(servicesTable)
+      .where(
+        ids.length === 1
+          ? eq(servicesTable.barangayId, ids[0]!)
+          : or(...ids.map((id) => eq(servicesTable.barangayId, id)))
+      )
+      .groupBy(servicesTable.barangayId);
+    serviceCountMap = new Map(rows.map((r) => [r.barangayId, Number(r.count)]));
+  }
 
   const result = filteredBarangays.map((b) => ({
     id: b.id,
     name: b.name,
+    type: b.type,
     city: b.city,
     province: b.province,
+    region: b.region,
     address: b.address ?? null,
     lat: b.lat ?? null,
     lng: b.lng ?? null,
@@ -59,8 +80,10 @@ router.post("/barangays", async (req, res) => {
     .insert(barangaysTable)
     .values({
       name: data.name,
+      type: data.type ?? "barangay",
       city: data.city,
       province: data.province,
+      region: data.region,
       address: data.address,
       lat: data.lat,
       lng: data.lng,
@@ -70,8 +93,10 @@ router.post("/barangays", async (req, res) => {
   res.status(201).json({
     id: created.id,
     name: created.name,
+    type: created.type,
     city: created.city,
     province: created.province,
+    region: created.region,
     address: created.address ?? null,
     lat: created.lat ?? null,
     lng: created.lng ?? null,
@@ -102,8 +127,10 @@ router.get("/barangays/:barangayId", async (req, res) => {
   res.json({
     id: barangay.id,
     name: barangay.name,
+    type: barangay.type,
     city: barangay.city,
     province: barangay.province,
+    region: barangay.region,
     address: barangay.address ?? null,
     lat: barangay.lat ?? null,
     lng: barangay.lng ?? null,

@@ -8,8 +8,10 @@
 
 export interface BarangayInput {
   name: string;
+  type?: string;
   city: string;
   province: string;
+  region: string;
   address?: string;
   lat?: number;
   lng?: number;

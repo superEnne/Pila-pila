@@ -47,6 +47,16 @@ paths:
           required: false
           schema:
             type: string
+        - name: region
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: type
+          in: query
+          required: false
+          schema:
+            type: string
       responses:
         "200":
           description: List of barangays
@@ -236,15 +246,20 @@ components:
 
     Barangay:
       type: object
-      required: [id, name, city, province]
+      required: [id, name, type, city, province, region]
       properties:
         id:
           type: integer
         name:
           type: string
+        type:
+          type: string
+          description: "barangay | municipality"
         city:
           type: string
         province:
+          type: string
+        region:
           type: string
         address:
           type: ["string", "null"]
@@ -259,13 +274,17 @@ components:
 
     BarangayInput:
       type: object
-      required: [name, city, province]
+      required: [name, city, province, region]
       properties:
         name:
+          type: string
+        type:
           type: string
         city:
           type: string
         province:
+          type: string
+        region:
           type: string
         address:
           type: string

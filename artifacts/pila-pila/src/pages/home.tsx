@@ -13,6 +13,14 @@ const STATUS_BAR: Record<string, string> = {
   closed: "bg-slate-400",
 };
 
+const STATUS_GRADIENT: Record<string, string> = {
+  fast: "linear-gradient(135deg, #34d399 0%, #10b981 50%, #047857 100%)",
+  online: "linear-gradient(135deg, #3a6ee8 0%, #0038a8 100%)",
+  slow: "linear-gradient(135deg, #fcd116 0%, #d4a017 100%)",
+  offline: "linear-gradient(135deg, #e83a50 0%, #ce1126 100%)",
+  closed: "linear-gradient(135deg, #94a3b8 0%, #475569 100%)",
+};
+
 function PhSunLarge({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 80 80" fill="none" className={className} aria-hidden="true">
@@ -194,67 +202,84 @@ export default function Home() {
         </div>
       </div>
 
-      {/* Activity Feed */}
-      <div className="space-y-5">
-        <div className="flex items-center justify-between">
-          <h2 className="text-2xl font-extrabold tracking-tight">Live Updates</h2>
-          <div className="flex items-center gap-2 text-xs font-bold text-muted-foreground bg-white border border-border rounded-full px-3 py-1.5 shadow-sm">
+      {/* Activity Feed — PH-themed Live Updates */}
+      <div className="rounded-3xl overflow-hidden shadow-xl ph-surface-blue border border-[#0038a8]/15 p-6 md:p-8 space-y-6">
+        <div className="flex items-center justify-between flex-wrap gap-3">
+          <div className="flex items-center gap-3">
+            <div className="ph-icon-red w-11 h-11 rounded-xl flex items-center justify-center">
+              <ClipboardList className="w-5 h-5 text-white" />
+            </div>
+            <div>
+              <h2 className="text-2xl font-extrabold tracking-tight">Live Updates</h2>
+              <p className="text-xs text-muted-foreground font-semibold">Reports straight from kababayan on the ground</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 text-xs font-bold text-white px-3 py-1.5 rounded-full shadow-sm"
+            style={{ background: "linear-gradient(135deg, #ce1126 0%, #9a0d1e 100%)" }}>
             <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-yellow-300 opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-yellow-300" />
             </span>
-            Real-time
+            Live
           </div>
         </div>
 
-        <div className="space-y-3">
+        <div className="grid sm:grid-cols-2 gap-3">
           {isLoadingFeed ? (
-            Array.from({ length: 5 }).map((_, i) => (
-              <Skeleton key={i} className="h-28 w-full rounded-2xl" />
+            Array.from({ length: 6 }).map((_, i) => (
+              <Skeleton key={i} className="h-32 w-full rounded-2xl" />
             ))
           ) : feed && feed.length > 0 ? (
-            feed.map((item) => (
+            feed.slice(0, 8).map((item) => (
               <Link key={item.id} href={`/services/${item.serviceId}`} data-testid={`feed-item-${item.id}`}>
-                <div className="group bg-white border border-border rounded-2xl shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer overflow-hidden flex">
-                  <div className={`w-1.5 shrink-0 ${STATUS_BAR[item.status] ?? "bg-slate-400"}`} />
-                  <div className="flex-1 p-4 sm:p-5">
-                    <div className="flex justify-between items-start gap-4">
-                      <div className="space-y-1 min-w-0 flex-1">
-                        <div className="flex items-center gap-1.5 text-xs text-muted-foreground font-medium">
+                <div className="group h-full bg-white rounded-2xl shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all cursor-pointer overflow-hidden border border-border/60 hover:border-[#0038a8]/30">
+                  {/* Top status bar — PH colorway accent */}
+                  <div className="h-1.5 w-full" style={{ background: STATUS_GRADIENT[item.status] ?? "#94a3b8" }} />
+                  <div className="p-4 space-y-2.5">
+                    <div className="flex justify-between items-start gap-3">
+                      <div className="min-w-0 flex-1">
+                        <h3 className="font-bold text-sm text-foreground group-hover:text-[#0038a8] transition-colors truncate leading-tight">
+                          {item.serviceName}
+                        </h3>
+                        <div className="flex items-center gap-1 text-xs text-muted-foreground mt-0.5">
                           <MapPin className="w-3 h-3 shrink-0" />
                           <span className="truncate">{item.barangayName}, {item.barangayCity}</span>
                         </div>
-                        <h3 className="font-bold text-base text-foreground group-hover:text-primary transition-colors truncate">
-                          {item.serviceName}
-                        </h3>
-                        {item.note && (
-                          <p className="text-sm text-muted-foreground italic line-clamp-1 mt-0.5">
-                            "{item.note}"
-                          </p>
-                        )}
                       </div>
-                      <div className="flex flex-col items-end gap-2 shrink-0">
-                        <StatusBadge status={item.status} />
+                      <StatusBadge status={item.status} className="text-[10px] px-2 py-0.5" showIcon={false} />
+                    </div>
+                    {item.note && (
+                      <p className="text-xs text-muted-foreground italic line-clamp-2 px-2.5 py-1.5 rounded-lg bg-yellow-50 border-l-2 border-[#fcd116]">
+                        "{item.note}"
+                      </p>
+                    )}
+                    <div className="flex items-center justify-between text-[11px] text-muted-foreground pt-1">
+                      <span className="font-semibold flex items-center gap-1">
+                        {item.reporterName ? (
+                          <>
+                            <span className="w-4 h-4 rounded-full flex items-center justify-center text-[8px] font-bold text-white"
+                              style={{ background: "#0038a8" }}>
+                              {item.reporterName[0]}
+                            </span>
+                            {item.reporterName}
+                          </>
+                        ) : "Anonymous"}
+                      </span>
+                      <div className="flex items-center gap-2">
                         {item.waitMinutes && (
-                          <span className="text-xs font-semibold bg-muted text-foreground px-2.5 py-1 rounded-full flex items-center gap-1">
-                            <Clock className="w-3 h-3" />
-                            {item.waitMinutes} min
+                          <span className="font-bold text-[#ce1126] flex items-center gap-0.5">
+                            <Clock className="w-2.5 h-2.5" /> {item.waitMinutes}m
                           </span>
                         )}
+                        <span>{formatDistanceToNow(new Date(item.reportedAt), { addSuffix: true })}</span>
                       </div>
-                    </div>
-                    <div className="mt-3 pt-2.5 border-t border-border/50 flex justify-between items-center text-xs text-muted-foreground">
-                      <span className="font-medium">
-                        {item.reporterName ? `by ${item.reporterName}` : "Anonymous"}
-                      </span>
-                      <span>{formatDistanceToNow(new Date(item.reportedAt), { addSuffix: true })}</span>
                     </div>
                   </div>
                 </div>
               </Link>
             ))
           ) : (
-            <div className="bg-white border border-dashed border-border rounded-2xl p-12 text-center space-y-3">
+            <div className="sm:col-span-2 bg-white border border-dashed border-border rounded-2xl p-12 text-center space-y-3">
               <div className="ph-icon-blue w-14 h-14 rounded-2xl mx-auto flex items-center justify-center">
                 <ClipboardList className="w-7 h-7 text-white" />
               </div>
@@ -268,8 +293,9 @@ export default function Home() {
         </div>
 
         <div className="text-center pt-2">
-          <Link href="/barangays" className="inline-flex items-center gap-2 text-sm font-semibold text-primary bg-white border border-border rounded-full px-5 py-2.5 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
-            Browse all barangays
+          <Link href="/barangays" className="inline-flex items-center gap-2 text-sm font-bold text-white px-6 py-3 rounded-full shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all"
+            style={{ background: "linear-gradient(135deg, #0038a8 0%, #001750 100%)" }}>
+            Browse all offices
             <ArrowRight className="w-4 h-4" />
           </Link>
         </div>

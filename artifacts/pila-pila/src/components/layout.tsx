@@ -1,5 +1,16 @@
 import { Link, useLocation } from "wouter";
-import { Home, MapPin } from "lucide-react";
+import { Home, MapPin, BarChart3, Bell, LayoutDashboard, Shield, LogOut, User as UserIcon, LogIn, Menu, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useAuth, logout, initials } from "@/lib/auth";
+import { useNotifications } from "@/lib/notifications";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -21,61 +32,185 @@ function PhSunIcon({ className }: { className?: string }) {
   );
 }
 
+const NAV_LINKS = [
+  { href: "/", label: "Home", icon: Home, match: (l: string) => l === "/" },
+  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, match: (l: string) => l.startsWith("/dashboard") },
+  { href: "/barangays", label: "Directory", icon: MapPin, match: (l: string) => l.startsWith("/barangays") },
+  { href: "/reports", label: "Reports", icon: BarChart3, match: (l: string) => l.startsWith("/reports") },
+];
+
 export function Layout({ children }: LayoutProps) {
-  const [location] = useLocation();
+  const [location, navigate] = useLocation();
+  const user = useAuth();
+  const notifs = useNotifications();
+  const unread = notifs.filter((n) => !n.read).length;
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [location]);
 
   return (
     <div className="min-h-[100dvh] flex flex-col bg-background">
       <header className="sticky top-0 z-50 w-full border-b border-border/50 bg-white/90 backdrop-blur-md shadow-sm">
-        <div className="container mx-auto px-4 h-16 flex items-center justify-between max-w-5xl">
+        <div className="container mx-auto px-4 h-16 flex items-center justify-between max-w-6xl">
           <Link href="/" className="flex items-center gap-3 font-extrabold text-xl tracking-tight group">
-            {/* Logo placeholder — 3D Philippine flag-inspired icon */}
             <div className="ph-logo-icon w-9 h-9 rounded-xl flex items-center justify-center transition-transform group-hover:scale-105">
               <PhSunIcon className="w-5 h-5 text-yellow-300" />
             </div>
-            <span className="text-foreground">
-              Pila
-              <span className="text-[#ce1126]">-</span>
-              <span style={{ color: "#0038a8" }}>Pila</span>
+            <span className="text-foreground hidden xs:inline">
+              Pila<span className="text-[#ce1126]">-</span><span style={{ color: "#0038a8" }}>Pila</span>
             </span>
           </Link>
 
-          <nav className="flex items-center gap-1 text-sm font-semibold">
-            <Link
-              href="/"
-              className={`flex items-center gap-1.5 px-4 py-2 rounded-full transition-all ${
-                location === "/"
-                  ? "bg-[#0038a8] text-white shadow-sm"
-                  : "text-muted-foreground hover:text-foreground hover:bg-accent"
-              }`}
-              data-testid="nav-home"
-            >
-              <Home className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Home</span>
-            </Link>
-            <Link
-              href="/barangays"
-              className={`flex items-center gap-1.5 px-4 py-2 rounded-full transition-all ${
-                location.startsWith("/barangays")
-                  ? "bg-[#0038a8] text-white shadow-sm"
-                  : "text-muted-foreground hover:text-foreground hover:bg-accent"
-              }`}
-              data-testid="nav-directory"
-            >
-              <MapPin className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Directory</span>
-            </Link>
+          {/* Desktop nav */}
+          <nav className="hidden md:flex items-center gap-1 text-sm font-semibold">
+            {NAV_LINKS.map((l) => {
+              const Icon = l.icon;
+              const active = l.match(location);
+              return (
+                <Link
+                  key={l.href}
+                  href={l.href}
+                  className={`flex items-center gap-1.5 px-3.5 py-2 rounded-full transition-all ${
+                    active
+                      ? "bg-[#0038a8] text-white shadow-sm"
+                      : "text-muted-foreground hover:text-foreground hover:bg-accent"
+                  }`}
+                  data-testid={`nav-${l.label.toLowerCase()}`}
+                >
+                  <Icon className="w-3.5 h-3.5" />
+                  <span>{l.label}</span>
+                </Link>
+              );
+            })}
+            {user?.role === "admin" && (
+              <Link
+                href="/admin"
+                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-full transition-all ${
+                  location.startsWith("/admin")
+                    ? "bg-[#ce1126] text-white shadow-sm"
+                    : "text-[#ce1126] hover:bg-red-50"
+                }`}
+              >
+                <Shield className="w-3.5 h-3.5" />
+                <span>Admin</span>
+              </Link>
+            )}
           </nav>
+
+          <div className="flex items-center gap-2">
+            {/* Notifications */}
+            <Link
+              href="/notifications"
+              className="relative w-9 h-9 rounded-full bg-white border border-border hover:border-[#0038a8] hover:shadow-sm transition-all flex items-center justify-center"
+              data-testid="nav-notifications"
+              aria-label="Notifications"
+            >
+              <Bell className="w-4 h-4 text-foreground" />
+              {unread > 0 && (
+                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold text-white flex items-center justify-center"
+                  style={{ background: "#ce1126" }}>
+                  {unread > 9 ? "9+" : unread}
+                </span>
+              )}
+            </Link>
+
+            {/* User menu / sign in */}
+            {user ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger className="flex items-center gap-2 pl-1 pr-3 h-9 rounded-full bg-white border border-border hover:border-[#0038a8] hover:shadow-sm transition-all" data-testid="nav-user">
+                  <div className="w-7 h-7 rounded-full flex items-center justify-center text-white text-xs font-bold"
+                    style={{ background: user.avatarColor }}>
+                    {initials(user.name)}
+                  </div>
+                  <span className="text-sm font-semibold hidden sm:inline">{user.name.split(" ")[0]}</span>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-56">
+                  <DropdownMenuLabel className="font-bold flex items-center gap-2">
+                    <div className="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold"
+                      style={{ background: user.avatarColor }}>
+                      {initials(user.name)}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-bold truncate">{user.name}</p>
+                      <p className="text-xs text-muted-foreground font-medium truncate">{user.email}</p>
+                    </div>
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={() => navigate("/profile")}>
+                    <UserIcon className="w-4 h-4 mr-2" /> Profile
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => navigate("/dashboard")}>
+                    <LayoutDashboard className="w-4 h-4 mr-2" /> Dashboard
+                  </DropdownMenuItem>
+                  {user.role === "admin" && (
+                    <DropdownMenuItem onClick={() => navigate("/admin")}>
+                      <Shield className="w-4 h-4 mr-2 text-[#ce1126]" /> Admin Panel
+                    </DropdownMenuItem>
+                  )}
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={() => { logout(); navigate("/"); }}>
+                    <LogOut className="w-4 h-4 mr-2" /> Sign out
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : (
+              <Link
+                href="/login"
+                className="hidden sm:inline-flex items-center gap-1.5 h-9 px-4 rounded-full text-sm font-bold text-white shadow-sm hover:shadow-md transition-all"
+                style={{ background: "#0038a8" }}
+                data-testid="nav-login"
+              >
+                <LogIn className="w-3.5 h-3.5" />
+                Sign in
+              </Link>
+            )}
+
+            {/* Mobile menu */}
+            <button
+              onClick={() => setMobileOpen((v) => !v)}
+              className="md:hidden w-9 h-9 rounded-full bg-white border border-border flex items-center justify-center"
+              aria-label="Menu"
+            >
+              {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+            </button>
+          </div>
         </div>
+
+        {mobileOpen && (
+          <div className="md:hidden border-t border-border bg-white px-4 py-3 space-y-1">
+            {NAV_LINKS.map((l) => {
+              const Icon = l.icon;
+              const active = l.match(location);
+              return (
+                <Link key={l.href} href={l.href}
+                  className={`flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold ${active ? "bg-[#0038a8] text-white" : "text-foreground hover:bg-accent"}`}>
+                  <Icon className="w-4 h-4" /> {l.label}
+                </Link>
+              );
+            })}
+            {user?.role === "admin" && (
+              <Link href="/admin" className="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold text-[#ce1126] hover:bg-red-50">
+                <Shield className="w-4 h-4" /> Admin Panel
+              </Link>
+            )}
+            {!user && (
+              <Link href="/login" className="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-white" style={{ background: "#0038a8" }}>
+                <LogIn className="w-4 h-4" /> Sign in
+              </Link>
+            )}
+          </div>
+        )}
       </header>
 
-      <main className="flex-1 container mx-auto px-4 py-6 md:py-10 max-w-5xl">
+      <main className="flex-1 container mx-auto px-4 py-6 md:py-10 max-w-6xl">
         {children}
       </main>
 
       <footer className="border-t border-border/40 py-5 text-center text-xs text-muted-foreground font-medium">
         <span style={{ color: "#0038a8" }} className="font-bold">Pila-Pila</span>
-        {" "}&mdash; Crowdsourced Barangay Queue Tracker &middot; Built for the Filipino community
+        {" "}&mdash; Crowdsourced Barangay & Municipal Queue Tracker &middot; Built for the Filipino community
       </footer>
     </div>
   );
