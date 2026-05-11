@@ -19,5 +19,6 @@ export interface FeedItem {
   note?: string | null;
   /** @nullable */
   reporterName?: string | null;
+  isOfficial: boolean;
   reportedAt: string;
 }

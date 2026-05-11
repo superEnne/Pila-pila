@@ -38,6 +38,7 @@ router.get("/services/:serviceId/reports", async (req, res) => {
     waitMinutes: r.waitMinutes ?? null,
     note: r.note ?? null,
     reporterName: r.reporterName ?? null,
+    isOfficial: r.isOfficial,
     reportedAt: r.reportedAt.toISOString(),
   }));
 
@@ -67,6 +68,20 @@ router.post("/services/:serviceId/reports", async (req, res) => {
 
   const [barangay] = await db.select().from(barangaysTable).where(eq(barangaysTable.id, svc.barangayId));
 
+  // Officials may only submit reports for services at their assigned office.
+  let isOfficial = false;
+  if (body.isOfficial) {
+    if (!body.officialBarangayId) {
+      res.status(400).json({ error: "officialBarangayId is required when isOfficial=true" });
+      return;
+    }
+    if (body.officialBarangayId !== svc.barangayId) {
+      res.status(403).json({ error: "You can only submit official reports for your assigned office." });
+      return;
+    }
+    isOfficial = true;
+  }
+
   const [created] = await db
     .insert(statusReportsTable)
     .values({
@@ -75,6 +90,7 @@ router.post("/services/:serviceId/reports", async (req, res) => {
       waitMinutes: body.waitMinutes ?? null,
       note: body.note ?? null,
       reporterName: body.reporterName ?? null,
+      isOfficial,
     })
     .returning();
 
@@ -87,6 +103,7 @@ router.post("/services/:serviceId/reports", async (req, res) => {
     waitMinutes: created.waitMinutes ?? null,
     note: created.note ?? null,
     reporterName: created.reporterName ?? null,
+    isOfficial: created.isOfficial,
     reportedAt: created.reportedAt.toISOString(),
   });
 });

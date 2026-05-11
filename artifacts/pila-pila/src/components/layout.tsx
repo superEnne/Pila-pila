@@ -51,8 +51,50 @@ export function Layout({ children }: LayoutProps) {
   }, [location]);
 
   return (
-    <div className="min-h-[100dvh] flex flex-col bg-background">
-      <header className="sticky top-0 z-50 w-full border-b border-border/50 bg-white/90 backdrop-blur-md shadow-sm">
+    <div className="min-h-[100dvh] flex flex-col relative">
+      {/* Layered abstract PH-themed background — never plain white */}
+      <div aria-hidden="true" className="fixed inset-0 -z-10 pointer-events-none"
+        style={{
+          background:
+            "radial-gradient(ellipse 80% 60% at 0% 0%, rgba(0,56,168,0.10) 0%, transparent 50%)," +
+            "radial-gradient(ellipse 70% 50% at 100% 10%, rgba(206,17,38,0.09) 0%, transparent 50%)," +
+            "radial-gradient(ellipse 80% 60% at 50% 100%, rgba(252,209,22,0.10) 0%, transparent 55%)," +
+            "linear-gradient(180deg, #fbfcff 0%, #f6f8ff 50%, #fffaf2 100%)",
+        }} />
+      {/* Decorative abstract icons floating in background */}
+      <svg aria-hidden="true" className="fixed inset-0 -z-10 w-full h-full pointer-events-none opacity-[0.06]" preserveAspectRatio="xMidYMid slice" viewBox="0 0 1440 900">
+        <defs>
+          <pattern id="phsuns" x="0" y="0" width="240" height="240" patternUnits="userSpaceOnUse">
+            <g fill="#0038a8">
+              <circle cx="60" cy="60" r="6" />
+              <g stroke="#0038a8" strokeWidth="2" strokeLinecap="round">
+                <line x1="60" y1="40" x2="60" y2="48" />
+                <line x1="60" y1="72" x2="60" y2="80" />
+                <line x1="40" y1="60" x2="48" y2="60" />
+                <line x1="72" y1="60" x2="80" y2="60" />
+                <line x1="46" y1="46" x2="51" y2="51" />
+                <line x1="69" y1="69" x2="74" y2="74" />
+                <line x1="46" y1="74" x2="51" y2="69" />
+                <line x1="69" y1="51" x2="74" y2="46" />
+              </g>
+            </g>
+            <g fill="#ce1126">
+              <circle cx="180" cy="180" r="4" />
+              <g stroke="#ce1126" strokeWidth="1.6" strokeLinecap="round">
+                <line x1="180" y1="166" x2="180" y2="172" />
+                <line x1="180" y1="188" x2="180" y2="194" />
+                <line x1="166" y1="180" x2="172" y2="180" />
+                <line x1="188" y1="180" x2="194" y2="180" />
+              </g>
+            </g>
+            <polygon points="180,40 186,55 200,55 188,64 192,78 180,70 168,78 172,64 160,55 174,55"
+              fill="#fcd116" opacity="0.6" />
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#phsuns)" />
+      </svg>
+
+      <header className="sticky top-0 z-50 w-full border-b border-border/50 bg-white/85 backdrop-blur-md shadow-sm">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between max-w-6xl">
           <Link href="/" className="flex items-center gap-3 font-extrabold text-xl tracking-tight group">
             <div className="ph-logo-icon w-9 h-9 rounded-xl flex items-center justify-center transition-transform group-hover:scale-105">

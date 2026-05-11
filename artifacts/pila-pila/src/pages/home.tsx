@@ -3,22 +3,24 @@ import { useGetSummary, useGetActivityFeed } from "@workspace/api-client-react";
 import { StatusBadge } from "@/components/status-badge";
 import { MapPin, Clock, Search, ArrowRight, Users, Building2, ClipboardList, TrendingUp, MessageSquare, CheckCircle, Eye } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { OfficialBadge, CommunityBadge } from "@/components/official-badge";
 import { formatDistanceToNow } from "date-fns";
 
 const STATUS_BAR: Record<string, string> = {
-  fast: "bg-emerald-500",
+  fast: "bg-yellow-400",
   online: "bg-blue-500",
-  slow: "bg-amber-500",
+  slow: "bg-yellow-500",
   offline: "bg-red-600",
   closed: "bg-slate-400",
 };
 
+// Strict PH-flag colorway only — no green/teal/etc.
 const STATUS_GRADIENT: Record<string, string> = {
-  fast: "linear-gradient(135deg, #34d399 0%, #10b981 50%, #047857 100%)",
-  online: "linear-gradient(135deg, #3a6ee8 0%, #0038a8 100%)",
-  slow: "linear-gradient(135deg, #fcd116 0%, #d4a017 100%)",
-  offline: "linear-gradient(135deg, #e83a50 0%, #ce1126 100%)",
-  closed: "linear-gradient(135deg, #94a3b8 0%, #475569 100%)",
+  fast: "linear-gradient(90deg, #fcd116 0%, #d4a017 100%)",
+  online: "linear-gradient(90deg, #3a6ee8 0%, #0038a8 100%)",
+  slow: "linear-gradient(90deg, #ffe066 0%, #fcd116 60%, #b88a00 100%)",
+  offline: "linear-gradient(90deg, #e83a50 0%, #ce1126 100%)",
+  closed: "linear-gradient(90deg, #475569 0%, #1e293b 100%)",
 };
 
 function PhSunLarge({ className }: { className?: string }) {
@@ -63,8 +65,8 @@ export default function Home() {
         <div className="relative z-10 px-8 py-12 md:px-14 md:py-16 max-w-2xl">
           <div className="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm border border-white/20 rounded-full px-3.5 py-1.5 text-sm font-semibold mb-6">
             <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" style={{ background: "#fcd116" }} />
+              <span className="relative inline-flex rounded-full h-2 w-2" style={{ background: "#fcd116" }} />
             </span>
             Live community reports
           </div>
@@ -138,13 +140,13 @@ export default function Home() {
             <div>
               <div className="flex flex-wrap gap-1.5 mb-1">
                 {summary.fastCount > 0 && (
-                  <span className="text-xs font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded-md">{summary.fastCount} Fast</span>
+                  <span className="text-xs font-bold px-1.5 py-0.5 rounded-md" style={{ color: "#5a4500", background: "rgba(252,209,22,0.25)" }}>{summary.fastCount} Fast</span>
                 )}
                 {summary.onlineCount > 0 && (
                   <span className="text-xs font-bold text-blue-700 bg-blue-100 px-1.5 py-0.5 rounded-md">{summary.onlineCount} Normal</span>
                 )}
                 {summary.slowCount > 0 && (
-                  <span className="text-xs font-bold text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded-md">{summary.slowCount} Slow</span>
+                  <span className="text-xs font-bold px-1.5 py-0.5 rounded-md" style={{ color: "#7a5500", background: "rgba(252,209,22,0.4)" }}>{summary.slowCount} Slow</span>
                 )}
                 {summary.offlineCount > 0 && (
                   <span className="text-xs font-bold text-red-700 bg-red-100 px-1.5 py-0.5 rounded-md">{summary.offlineCount} Down</span>
@@ -253,19 +255,16 @@ export default function Home() {
                         "{item.note}"
                       </p>
                     )}
-                    <div className="flex items-center justify-between text-[11px] text-muted-foreground pt-1">
-                      <span className="font-semibold flex items-center gap-1">
-                        {item.reporterName ? (
-                          <>
-                            <span className="w-4 h-4 rounded-full flex items-center justify-center text-[8px] font-bold text-white"
-                              style={{ background: "#0038a8" }}>
-                              {item.reporterName[0]}
-                            </span>
-                            {item.reporterName}
-                          </>
-                        ) : "Anonymous"}
+                    <div className="flex items-center justify-between text-[11px] text-muted-foreground pt-1 gap-2">
+                      <span className="font-semibold flex items-center gap-1.5 min-w-0">
+                        {item.isOfficial ? (
+                          <OfficialBadge compact />
+                        ) : (
+                          <CommunityBadge />
+                        )}
+                        <span className="truncate">{item.reporterName ?? "kababayan"}</span>
                       </span>
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 shrink-0">
                         {item.waitMinutes && (
                           <span className="font-bold text-[#ce1126] flex items-center gap-0.5">
                             <Clock className="w-2.5 h-2.5" /> {item.waitMinutes}m

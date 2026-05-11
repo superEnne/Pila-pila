@@ -12,4 +12,7 @@ export interface StatusReportInput {
   waitMinutes?: number;
   note?: string;
   reporterName?: string;
+  isOfficial?: boolean;
+  /** When isOfficial=true, must match the service's barangay (server enforces). */
+  officialBarangayId?: number;
 }

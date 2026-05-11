@@ -160,6 +160,11 @@ export const ListServiceReportsResponseItem = zod.object({
   waitMinutes: zod.number().nullish(),
   note: zod.string().nullish(),
   reporterName: zod.string().nullish(),
+  isOfficial: zod
+    .boolean()
+    .describe(
+      "True when submitted by a verified barangay\/municipal official.",
+    ),
   reportedAt: zod.string(),
 });
 export const ListServiceReportsResponse = zod.array(
@@ -178,6 +183,13 @@ export const SubmitReportBody = zod.object({
   waitMinutes: zod.number().optional(),
   note: zod.string().optional(),
   reporterName: zod.string().optional(),
+  isOfficial: zod.boolean().optional(),
+  officialBarangayId: zod
+    .number()
+    .optional()
+    .describe(
+      "When isOfficial=true, must match the service's barangay (server enforces).",
+    ),
 });
 
 /**
@@ -207,6 +219,7 @@ export const GetActivityFeedResponseItem = zod.object({
   waitMinutes: zod.number().nullish(),
   note: zod.string().nullish(),
   reporterName: zod.string().nullish(),
+  isOfficial: zod.boolean(),
   reportedAt: zod.string(),
 });
 export const GetActivityFeedResponse = zod.array(GetActivityFeedResponseItem);

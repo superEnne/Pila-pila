@@ -19,5 +19,7 @@ export interface StatusReport {
   note?: string | null;
   /** @nullable */
   reporterName?: string | null;
+  /** True when submitted by a verified barangay/municipal official. */
+  isOfficial: boolean;
   reportedAt: string;
 }

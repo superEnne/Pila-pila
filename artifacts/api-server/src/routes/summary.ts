@@ -53,6 +53,7 @@ router.get("/feed", async (req, res) => {
       waitMinutes: statusReportsTable.waitMinutes,
       note: statusReportsTable.note,
       reporterName: statusReportsTable.reporterName,
+      isOfficial: statusReportsTable.isOfficial,
       reportedAt: statusReportsTable.reportedAt,
     })
     .from(statusReportsTable)
@@ -71,6 +72,7 @@ router.get("/feed", async (req, res) => {
     waitMinutes: r.waitMinutes ?? null,
     note: r.note ?? null,
     reporterName: r.reporterName ?? null,
+    isOfficial: r.isOfficial,
     reportedAt: r.reportedAt.toISOString(),
   }));
 
