@@ -6,7 +6,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Search, MapPin, ChevronRight, Building2, ClipboardList, ChevronDown, X } from "lucide-react";
 import { useDebounce } from "@/hooks/use-debounce";
 
-// Province groups for the region filter
 const REGION_MAP: Record<string, string[]> = {
   "Metro Manila (NCR)": ["Metro Manila"],
   "Luzon": ["Bulacan", "Cavite", "Laguna", "Batangas", "Pampanga", "Benguet"],
@@ -23,8 +22,7 @@ export default function Barangays() {
 
   const { data: barangays, isLoading } = useListBarangays({ search: debouncedSearch });
 
-  // Derive unique provinces/cities from the data for filters
-  const { provinces, cities } = useMemo(() => {
+  const { provinces } = useMemo(() => {
     if (!barangays) return { provinces: [], cities: [] };
     const provSet = new Set(barangays.map((b) => b.province));
     const citySet = new Set(barangays.map((b) => b.city));
@@ -34,7 +32,6 @@ export default function Barangays() {
     };
   }, [barangays]);
 
-  // Client-side province/region filter
   const filtered = useMemo(() => {
     if (!barangays) return [];
     return barangays.filter((b) => {
@@ -79,7 +76,8 @@ export default function Barangays() {
         </div>
         <button
           onClick={() => setShowFilters((v) => !v)}
-          className={`flex items-center gap-2 px-5 h-12 rounded-2xl border font-semibold text-sm transition-all shadow-sm ${showFilters || selectedProvince || selectedRegion ? "bg-primary text-white border-primary" : "bg-white border-border text-foreground hover:border-primary/40"}`}
+          className={`flex items-center gap-2 px-5 h-12 rounded-2xl border font-semibold text-sm transition-all shadow-sm ${showFilters || selectedProvince || selectedRegion ? "text-white border-transparent" : "bg-white border-border text-foreground hover:border-primary/40"}`}
+          style={(showFilters || selectedProvince || selectedRegion) ? { background: "#0038a8" } : {}}
           data-testid="button-filters"
         >
           <ChevronDown className={`w-4 h-4 transition-transform ${showFilters ? "rotate-180" : ""}`} />
@@ -96,7 +94,6 @@ export default function Barangays() {
       {showFilters && (
         <div className="bg-white border border-border rounded-2xl p-5 shadow-sm space-y-4 animate-in fade-in slide-in-from-top-2 duration-200">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {/* Region filter */}
             <div className="space-y-2">
               <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Region</label>
               <div className="flex flex-wrap gap-2">
@@ -109,9 +106,10 @@ export default function Barangays() {
                     }}
                     className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all ${
                       selectedRegion === region
-                        ? "bg-primary text-white border-primary"
+                        ? "text-white border-transparent"
                         : "bg-white text-muted-foreground border-border hover:border-primary/40 hover:text-foreground"
                     }`}
+                    style={selectedRegion === region ? { background: "#0038a8" } : {}}
                     data-testid={`filter-region-${region}`}
                   >
                     {region}
@@ -120,7 +118,6 @@ export default function Barangays() {
               </div>
             </div>
 
-            {/* Province filter */}
             <div className="space-y-2">
               <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Province</label>
               <div className="relative">
@@ -149,19 +146,22 @@ export default function Barangays() {
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div className="flex items-center gap-2 flex-wrap">
           {debouncedSearch && (
-            <span className="inline-flex items-center gap-1.5 bg-blue-100 text-blue-800 text-xs font-bold px-3 py-1.5 rounded-full">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full"
+              style={{ background: "rgba(0,56,168,0.1)", color: "#0038a8" }}>
               Search: "{debouncedSearch}"
               <button onClick={() => setSearch("")}><X className="w-3 h-3" /></button>
             </span>
           )}
           {selectedRegion && (
-            <span className="inline-flex items-center gap-1.5 bg-indigo-100 text-indigo-800 text-xs font-bold px-3 py-1.5 rounded-full">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full"
+              style={{ background: "rgba(206,17,38,0.1)", color: "#ce1126" }}>
               {selectedRegion}
               <button onClick={() => setSelectedRegion("")}><X className="w-3 h-3" /></button>
             </span>
           )}
           {selectedProvince && (
-            <span className="inline-flex items-center gap-1.5 bg-violet-100 text-violet-800 text-xs font-bold px-3 py-1.5 rounded-full">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full"
+              style={{ background: "rgba(252,209,22,0.2)", color: "#7a6000" }}>
               {selectedProvince}
               <button onClick={() => setSelectedProvince("")}><X className="w-3 h-3" /></button>
             </span>
@@ -189,11 +189,16 @@ export default function Barangays() {
           filtered.map((barangay) => (
             <Link key={barangay.id} href={`/barangays/${barangay.id}`} data-testid={`card-barangay-${barangay.id}`}>
               <div className="group h-full bg-white border border-border rounded-2xl shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all cursor-pointer overflow-hidden">
-                <div className="h-1.5 w-full bg-gradient-to-r from-blue-500 to-indigo-500 group-hover:from-blue-600 group-hover:to-indigo-600 transition-colors" />
+                {/* Philippine flag top bar: blue | red */}
+                <div className="h-1.5 w-full flex">
+                  <div className="flex-1 transition-colors" style={{ background: "#0038a8" }} />
+                  <div className="flex-1 transition-colors" style={{ background: "#ce1126" }} />
+                </div>
                 <div className="p-5 flex flex-col gap-4 h-[calc(100%-6px)]">
                   <div className="flex items-start justify-between gap-2">
-                    <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center shrink-0 group-hover:bg-blue-100 transition-colors">
-                      <Building2 className="w-5 h-5 text-blue-600" />
+                    <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-all"
+                      style={{ background: "rgba(0,56,168,0.08)" }}>
+                      <Building2 className="w-5 h-5" style={{ color: "#0038a8" }} />
                     </div>
                     <ChevronRight className="w-4 h-4 text-muted-foreground/40 group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0 mt-1" />
                   </div>
@@ -216,8 +221,8 @@ export default function Barangays() {
           ))
         ) : (
           <div className="col-span-full py-16 text-center space-y-4">
-            <div className="w-16 h-16 rounded-2xl bg-muted mx-auto flex items-center justify-center">
-              <Search className="w-8 h-8 text-muted-foreground/40" />
+            <div className="ph-icon-blue w-16 h-16 rounded-2xl mx-auto flex items-center justify-center">
+              <Search className="w-8 h-8 text-white" />
             </div>
             <div>
               <h3 className="font-bold text-lg text-foreground">No barangays found</h3>

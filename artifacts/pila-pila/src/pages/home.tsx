@@ -9,9 +9,28 @@ const STATUS_BAR: Record<string, string> = {
   fast: "bg-emerald-500",
   online: "bg-blue-500",
   slow: "bg-amber-500",
-  offline: "bg-red-500",
+  offline: "bg-red-600",
   closed: "bg-slate-400",
 };
+
+function PhSunLarge({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 80 80" fill="none" className={className} aria-hidden="true">
+      <circle cx="40" cy="40" r="13" fill="currentColor" opacity="0.9" />
+      {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => {
+        const rad = (deg * Math.PI) / 180;
+        const x1 = 40 + 18 * Math.sin(rad);
+        const y1 = 40 - 18 * Math.cos(rad);
+        const x2 = 40 + 35 * Math.sin(rad);
+        const y2 = 40 - 35 * Math.cos(rad);
+        return (
+          <line key={deg} x1={x1} y1={y1} x2={x2} y2={y2}
+            stroke="currentColor" strokeWidth="5" strokeLinecap="round" opacity="0.75" />
+        );
+      })}
+    </svg>
+  );
+}
 
 export default function Home() {
   const { data: summary, isLoading: isLoadingSummary } = useGetSummary();
@@ -21,10 +40,17 @@ export default function Home() {
     <div className="space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-500">
 
       {/* Hero */}
-      <section className="relative rounded-3xl overflow-hidden shadow-xl bg-gradient-to-br from-blue-700 via-blue-600 to-indigo-700 text-white">
+      <section className="relative rounded-3xl overflow-hidden shadow-2xl text-white"
+        style={{ background: "linear-gradient(135deg, #0038a8 0%, #001e6e 45%, #8b0015 80%, #ce1126 100%)" }}>
         <div className="hero-pattern absolute inset-0 pointer-events-none" />
-        <div className="absolute -top-20 -right-20 w-80 h-80 bg-white/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-16 -left-10 w-56 h-56 bg-indigo-400/20 rounded-full blur-2xl pointer-events-none" />
+
+        {/* Decorative Philippine sun — large background watermark */}
+        <div className="absolute -right-8 -top-8 opacity-10 pointer-events-none">
+          <PhSunLarge className="w-72 h-72 text-yellow-300" />
+        </div>
+        <div className="absolute -bottom-14 -left-14 opacity-5 pointer-events-none">
+          <PhSunLarge className="w-64 h-64 text-white" />
+        </div>
 
         <div className="relative z-10 px-8 py-12 md:px-14 md:py-16 max-w-2xl">
           <div className="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm border border-white/20 rounded-full px-3.5 py-1.5 text-sm font-semibold mb-6">
@@ -34,9 +60,10 @@ export default function Home() {
             </span>
             Live community reports
           </div>
+
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1] mb-4">
             Check the line<br />
-            <span className="text-amber-300">before you leave.</span>
+            <span style={{ color: "#fcd116" }}>before you leave.</span>
           </h1>
           <p className="text-blue-100 text-lg md:text-xl leading-relaxed mb-8">
             Real-time, crowdsourced wait times and service status for Barangay Halls and LGU offices across the Philippines.
@@ -44,7 +71,8 @@ export default function Home() {
           <div className="flex flex-col sm:flex-row gap-3">
             <Link
               href="/barangays"
-              className="inline-flex items-center justify-center gap-2 bg-white text-blue-700 font-bold rounded-xl px-7 py-3.5 text-base shadow-lg hover:bg-blue-50 transition-all hover:shadow-xl hover:-translate-y-0.5"
+              className="inline-flex items-center justify-center gap-2 font-bold rounded-xl px-7 py-3.5 text-base shadow-lg transition-all hover:shadow-xl hover:-translate-y-0.5"
+              style={{ background: "#fcd116", color: "#0038a8" }}
               data-testid="hero-cta"
             >
               <Search className="w-4 h-4" />
@@ -69,8 +97,8 @@ export default function Home() {
       ) : summary && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div className="bg-white rounded-2xl border border-border shadow-sm p-5 flex flex-col gap-3" data-testid="stat-barangays">
-            <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center">
-              <Building2 className="w-5 h-5 text-blue-600" />
+            <div className="ph-icon-blue w-11 h-11 rounded-xl flex items-center justify-center">
+              <Building2 className="w-5 h-5 text-white" />
             </div>
             <div>
               <p className="text-3xl font-extrabold text-foreground">{summary.totalBarangays}</p>
@@ -78,8 +106,8 @@ export default function Home() {
             </div>
           </div>
           <div className="bg-white rounded-2xl border border-border shadow-sm p-5 flex flex-col gap-3">
-            <div className="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center">
-              <ClipboardList className="w-5 h-5 text-indigo-600" />
+            <div className="ph-icon-red w-11 h-11 rounded-xl flex items-center justify-center">
+              <ClipboardList className="w-5 h-5 text-white" />
             </div>
             <div>
               <p className="text-3xl font-extrabold text-foreground">{summary.totalServices}</p>
@@ -87,8 +115,8 @@ export default function Home() {
             </div>
           </div>
           <div className="bg-white rounded-2xl border border-border shadow-sm p-5 flex flex-col gap-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center">
-              <Users className="w-5 h-5 text-emerald-600" />
+            <div className="ph-icon-yellow w-11 h-11 rounded-xl flex items-center justify-center">
+              <Users className="w-5 h-5 text-[#0038a8]" />
             </div>
             <div>
               <p className="text-3xl font-extrabold text-foreground">{summary.totalReports}</p>
@@ -96,8 +124,8 @@ export default function Home() {
             </div>
           </div>
           <div className="bg-white rounded-2xl border border-border shadow-sm p-5 flex flex-col gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center">
-              <TrendingUp className="w-5 h-5 text-amber-600" />
+            <div className="ph-icon-blue w-11 h-11 rounded-xl flex items-center justify-center">
+              <TrendingUp className="w-5 h-5 text-white" />
             </div>
             <div>
               <div className="flex flex-wrap gap-1.5 mb-1">
@@ -127,36 +155,36 @@ export default function Home() {
       <div className="space-y-5">
         <h2 className="text-2xl font-extrabold tracking-tight">How it works</h2>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="bg-white border border-border rounded-2xl p-6 flex flex-col gap-4 shadow-sm">
-            <div className="w-12 h-12 rounded-2xl bg-blue-600 flex items-center justify-center shadow-md">
+          <div className="bg-white border border-border rounded-2xl p-6 flex flex-col gap-5 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
+            <div className="ph-icon-blue w-14 h-14 rounded-2xl flex items-center justify-center">
               <Search className="w-6 h-6 text-white" />
             </div>
             <div>
-              <p className="text-xs font-bold uppercase tracking-widest text-blue-600 mb-1">Step 1</p>
+              <p className="text-xs font-bold uppercase tracking-widest mb-1" style={{ color: "#0038a8" }}>Step 1</p>
               <h3 className="font-bold text-base text-foreground mb-1">Find your barangay</h3>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                Search for your barangay hall or LGU office from our growing directory of 73+ offices nationwide.
+                Search for your barangay hall or LGU office from our growing directory of offices nationwide.
               </p>
             </div>
           </div>
-          <div className="bg-white border border-border rounded-2xl p-6 flex flex-col gap-4 shadow-sm">
-            <div className="w-12 h-12 rounded-2xl bg-indigo-600 flex items-center justify-center shadow-md">
+          <div className="bg-white border border-border rounded-2xl p-6 flex flex-col gap-5 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
+            <div className="ph-icon-red w-14 h-14 rounded-2xl flex items-center justify-center">
               <Eye className="w-6 h-6 text-white" />
             </div>
             <div>
-              <p className="text-xs font-bold uppercase tracking-widest text-indigo-600 mb-1">Step 2</p>
+              <p className="text-xs font-bold uppercase tracking-widest mb-1" style={{ color: "#ce1126" }}>Step 2</p>
               <h3 className="font-bold text-base text-foreground mb-1">Check the status</h3>
               <p className="text-sm text-muted-foreground leading-relaxed">
                 See real-time, community-reported wait times and service availability before you leave home.
               </p>
             </div>
           </div>
-          <div className="bg-white border border-border rounded-2xl p-6 flex flex-col gap-4 shadow-sm">
-            <div className="w-12 h-12 rounded-2xl bg-emerald-600 flex items-center justify-center shadow-md">
-              <MessageSquare className="w-6 h-6 text-white" />
+          <div className="bg-white border border-border rounded-2xl p-6 flex flex-col gap-5 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
+            <div className="ph-icon-yellow w-14 h-14 rounded-2xl flex items-center justify-center">
+              <MessageSquare className="w-6 h-6 text-[#0038a8]" />
             </div>
             <div>
-              <p className="text-xs font-bold uppercase tracking-widest text-emerald-600 mb-1">Step 3</p>
+              <p className="text-xs font-bold uppercase tracking-widest mb-1" style={{ color: "#c9a400" }}>Step 3</p>
               <h3 className="font-bold text-base text-foreground mb-1">Share your report</h3>
               <p className="text-sm text-muted-foreground leading-relaxed">
                 Already there? Help others by reporting the current line status — takes less than 10 seconds.
@@ -227,8 +255,8 @@ export default function Home() {
             ))
           ) : (
             <div className="bg-white border border-dashed border-border rounded-2xl p-12 text-center space-y-3">
-              <div className="w-14 h-14 rounded-2xl bg-muted mx-auto flex items-center justify-center">
-                <ClipboardList className="w-7 h-7 text-muted-foreground/50" />
+              <div className="ph-icon-blue w-14 h-14 rounded-2xl mx-auto flex items-center justify-center">
+                <ClipboardList className="w-7 h-7 text-white" />
               </div>
               <p className="font-bold text-foreground">No recent activity</p>
               <p className="text-sm text-muted-foreground">Be the first to report a status today.</p>
@@ -248,8 +276,9 @@ export default function Home() {
       </div>
 
       {/* SDG Banner */}
-      <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-100 rounded-2xl p-6 flex flex-col sm:flex-row items-start sm:items-center gap-4">
-        <div className="w-12 h-12 rounded-2xl bg-blue-600 flex items-center justify-center shrink-0 shadow-md">
+      <div className="rounded-2xl p-6 flex flex-col sm:flex-row items-start sm:items-center gap-4"
+        style={{ background: "linear-gradient(135deg, rgba(0,56,168,0.06) 0%, rgba(252,209,22,0.08) 50%, rgba(206,17,38,0.06) 100%)", border: "1px solid rgba(0,56,168,0.12)" }}>
+        <div className="ph-icon-blue w-12 h-12 rounded-2xl flex items-center justify-center shrink-0">
           <CheckCircle className="w-6 h-6 text-white" />
         </div>
         <div>

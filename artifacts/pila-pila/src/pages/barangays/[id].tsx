@@ -8,10 +8,29 @@ import { formatDistanceToNow } from "date-fns";
 
 const CATEGORY_COLORS: Record<string, string> = {
   clearance: "bg-blue-50 text-blue-700",
-  id: "bg-violet-50 text-violet-700",
+  id: "bg-red-50 text-red-700",
   permit: "bg-amber-50 text-amber-700",
   certificate: "bg-emerald-50 text-emerald-700",
 };
+
+function PhSunLarge({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 80 80" fill="none" className={className} aria-hidden="true">
+      <circle cx="40" cy="40" r="13" fill="currentColor" opacity="0.9" />
+      {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => {
+        const rad = (deg * Math.PI) / 180;
+        const x1 = 40 + 18 * Math.sin(rad);
+        const y1 = 40 - 18 * Math.cos(rad);
+        const x2 = 40 + 35 * Math.sin(rad);
+        const y2 = 40 - 35 * Math.cos(rad);
+        return (
+          <line key={deg} x1={x1} y1={y1} x2={x2} y2={y2}
+            stroke="currentColor" strokeWidth="5" strokeLinecap="round" opacity="0.75" />
+        );
+      })}
+    </svg>
+  );
+}
 
 export default function BarangayDetail() {
   const params = useParams();
@@ -38,9 +57,12 @@ export default function BarangayDetail() {
           <Skeleton className="h-48 w-full rounded-3xl" />
         </div>
       ) : barangay ? (
-        <div className="bg-gradient-to-br from-blue-700 via-blue-600 to-indigo-700 text-white rounded-3xl p-8 md:p-10 shadow-xl relative overflow-hidden">
+        <div className="text-white rounded-3xl p-8 md:p-10 shadow-xl relative overflow-hidden"
+          style={{ background: "linear-gradient(135deg, #0038a8 0%, #001e6e 45%, #8b0015 80%, #ce1126 100%)" }}>
           <div className="hero-pattern absolute inset-0 pointer-events-none" />
-          <div className="absolute -top-10 -right-10 w-52 h-52 bg-white/10 rounded-full blur-2xl pointer-events-none" />
+          <div className="absolute -right-6 -top-6 opacity-10 pointer-events-none">
+            <PhSunLarge className="w-52 h-52 text-yellow-300" />
+          </div>
           <div className="relative z-10 flex items-start gap-5">
             <div className="w-14 h-14 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/25 flex items-center justify-center shrink-0 shadow-lg">
               <Building2 className="w-7 h-7 text-white" />
@@ -82,12 +104,11 @@ export default function BarangayDetail() {
             services.map((service) => (
               <Link key={service.id} href={`/services/${service.id}`} data-testid={`card-service-${service.id}`}>
                 <div className="group bg-white border border-border rounded-2xl shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer overflow-hidden flex">
-                  {/* Status bar */}
                   <div className={`w-1.5 shrink-0 ${
                     service.latestStatus === "fast" ? "bg-emerald-500" :
                     service.latestStatus === "online" ? "bg-blue-500" :
                     service.latestStatus === "slow" ? "bg-amber-500" :
-                    service.latestStatus === "offline" ? "bg-red-500" :
+                    service.latestStatus === "offline" ? "bg-red-600" :
                     service.latestStatus === "closed" ? "bg-slate-400" :
                     "bg-border"
                   }`} />
@@ -135,8 +156,8 @@ export default function BarangayDetail() {
             ))
           ) : (
             <div className="bg-white border border-dashed border-border rounded-2xl p-12 text-center space-y-3">
-              <div className="w-14 h-14 rounded-2xl bg-muted mx-auto flex items-center justify-center">
-                <FileText className="w-7 h-7 text-muted-foreground/40" />
+              <div className="ph-icon-red w-14 h-14 rounded-2xl mx-auto flex items-center justify-center">
+                <FileText className="w-7 h-7 text-white" />
               </div>
               <p className="font-bold text-foreground">No services listed</p>
               <p className="text-sm text-muted-foreground">Check back later or contact the barangay hall directly.</p>
