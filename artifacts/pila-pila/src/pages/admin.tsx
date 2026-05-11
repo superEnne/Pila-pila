@@ -250,7 +250,7 @@ export default function Admin() {
                       <StatusBadge status={r.status} className="text-[9px] px-1.5 py-0.5" showIcon={false} />
                       {r.isOfficial && <OfficialBadge compact />}
                       <span className="text-[11px] text-muted-foreground truncate">
-                        {r.reporterName ?? "Community"} · {formatDistanceToNow(new Date(r.reportedAt), { addSuffix: true })}
+                        {r.isOfficial ? "Barangay / Municipal Official" : "Kababayan report"} · {formatDistanceToNow(new Date(r.reportedAt), { addSuffix: true })}
                       </span>
                     </div>
                   </div>

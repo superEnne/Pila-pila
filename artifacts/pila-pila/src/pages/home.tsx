@@ -258,11 +258,16 @@ export default function Home() {
                     <div className="flex items-center justify-between text-[11px] text-muted-foreground pt-1 gap-2">
                       <span className="font-semibold flex items-center gap-1.5 min-w-0">
                         {item.isOfficial ? (
-                          <OfficialBadge compact />
+                          <>
+                            <OfficialBadge compact />
+                            <span className="truncate text-[#0038a8] font-bold">Barangay / Municipal Official</span>
+                          </>
                         ) : (
-                          <CommunityBadge />
+                          <>
+                            <CommunityBadge />
+                            <span className="truncate">Kababayan report</span>
+                          </>
                         )}
-                        <span className="truncate">{item.reporterName ?? "kababayan"}</span>
                       </span>
                       <div className="flex items-center gap-2 shrink-0">
                         {item.waitMinutes && (

@@ -56,13 +56,23 @@ export function Layout({ children }: LayoutProps) {
       <div aria-hidden="true" className="fixed inset-0 -z-10 pointer-events-none"
         style={{
           background:
-            "radial-gradient(ellipse 80% 60% at 0% 0%, rgba(0,56,168,0.10) 0%, transparent 50%)," +
-            "radial-gradient(ellipse 70% 50% at 100% 10%, rgba(206,17,38,0.09) 0%, transparent 50%)," +
-            "radial-gradient(ellipse 80% 60% at 50% 100%, rgba(252,209,22,0.10) 0%, transparent 55%)," +
-            "linear-gradient(180deg, #fbfcff 0%, #f6f8ff 50%, #fffaf2 100%)",
+            "radial-gradient(ellipse 70% 55% at 0% 0%, rgba(0,56,168,0.28) 0%, transparent 60%)," +
+            "radial-gradient(ellipse 60% 45% at 100% 12%, rgba(206,17,38,0.22) 0%, transparent 55%)," +
+            "radial-gradient(ellipse 75% 55% at 90% 95%, rgba(252,209,22,0.30) 0%, transparent 60%)," +
+            "radial-gradient(ellipse 55% 40% at 15% 90%, rgba(0,56,168,0.18) 0%, transparent 55%)," +
+            "linear-gradient(160deg, #eef2ff 0%, #f7f3ff 35%, #fff5e0 70%, #ffe9ec 100%)",
         }} />
+      {/* Big floating PH suns — soft blurred orbs for depth */}
+      <div aria-hidden="true" className="fixed inset-0 -z-10 pointer-events-none overflow-hidden">
+        <div className="absolute -top-32 -left-32 w-[28rem] h-[28rem] rounded-full opacity-30 blur-3xl"
+          style={{ background: "radial-gradient(circle, #0038a8 0%, transparent 70%)" }} />
+        <div className="absolute top-1/3 -right-40 w-[32rem] h-[32rem] rounded-full opacity-25 blur-3xl"
+          style={{ background: "radial-gradient(circle, #ce1126 0%, transparent 70%)" }} />
+        <div className="absolute -bottom-40 left-1/4 w-[36rem] h-[36rem] rounded-full opacity-30 blur-3xl"
+          style={{ background: "radial-gradient(circle, #fcd116 0%, transparent 70%)" }} />
+      </div>
       {/* Decorative abstract icons floating in background */}
-      <svg aria-hidden="true" className="fixed inset-0 -z-10 w-full h-full pointer-events-none opacity-[0.06]" preserveAspectRatio="xMidYMid slice" viewBox="0 0 1440 900">
+      <svg aria-hidden="true" className="fixed inset-0 -z-10 w-full h-full pointer-events-none opacity-[0.13]" preserveAspectRatio="xMidYMid slice" viewBox="0 0 1440 900">
         <defs>
           <pattern id="phsuns" x="0" y="0" width="240" height="240" patternUnits="userSpaceOnUse">
             <g fill="#0038a8">
@@ -100,7 +110,7 @@ export function Layout({ children }: LayoutProps) {
             <div className="ph-logo-icon w-9 h-9 rounded-xl flex items-center justify-center transition-transform group-hover:scale-105">
               <PhSunIcon className="w-5 h-5 text-yellow-300" />
             </div>
-            <span className="text-foreground hidden xs:inline">
+            <span className="text-foreground inline">
               Pila<span className="text-[#ce1126]">-</span><span style={{ color: "#0038a8" }}>Pila</span>
             </span>
           </Link>
