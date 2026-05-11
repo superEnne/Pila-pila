@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Pila-Pila"
+version = "1.0.0"
+id = "artifacts/pila-pila"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 24201
+
+[services.development]
+run = "pnpm --filter @workspace/pila-pila run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/pila-pila", "run", "build" ]
+publicDir = "artifacts/pila-pila/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24201"
+BASE_PATH = "/"

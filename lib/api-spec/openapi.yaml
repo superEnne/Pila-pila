@@ -3,13 +3,19 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Pila-Pila – Barangay/LGU Queue Tracker API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: barangays
+    description: Barangay/LGU operations
+  - name: services
+    description: Service operations
+  - name: reports
+    description: Status report operations
 paths:
   /healthz:
     get:
@@ -24,6 +30,200 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /barangays:
+    get:
+      operationId: listBarangays
+      tags: [barangays]
+      summary: List all barangays/LGUs
+      parameters:
+        - name: city
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of barangays
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Barangay"
+    post:
+      operationId: createBarangay
+      tags: [barangays]
+      summary: Create a barangay/LGU
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BarangayInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Barangay"
+
+  /barangays/{barangayId}:
+    get:
+      operationId: getBarangay
+      tags: [barangays]
+      summary: Get a barangay by ID
+      parameters:
+        - name: barangayId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Barangay detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Barangay"
+        "404":
+          description: Not found
+
+  /barangays/{barangayId}/services:
+    get:
+      operationId: listBarangayServices
+      tags: [services]
+      summary: List services for a barangay
+      parameters:
+        - name: barangayId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of services with latest status
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ServiceWithStatus"
+
+  /services:
+    get:
+      operationId: listServices
+      tags: [services]
+      summary: List all services
+      responses:
+        "200":
+          description: List of services
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Service"
+
+  /services/{serviceId}:
+    get:
+      operationId: getService
+      tags: [services]
+      summary: Get a service by ID
+      parameters:
+        - name: serviceId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Service detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServiceWithStatus"
+        "404":
+          description: Not found
+
+  /services/{serviceId}/reports:
+    get:
+      operationId: listServiceReports
+      tags: [reports]
+      summary: List recent status reports for a service
+      parameters:
+        - name: serviceId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of status reports
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StatusReport"
+    post:
+      operationId: submitReport
+      tags: [reports]
+      summary: Submit a crowdsourced status report
+      parameters:
+        - name: serviceId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StatusReportInput"
+      responses:
+        "201":
+          description: Report submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StatusReport"
+
+  /summary:
+    get:
+      operationId: getSummary
+      tags: [barangays]
+      summary: Get dashboard summary stats
+      responses:
+        "200":
+          description: Summary statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Summary"
+
+  /feed:
+    get:
+      operationId: getActivityFeed
+      tags: [reports]
+      summary: Get recent activity feed across all barangays
+      responses:
+        "200":
+          description: Recent activity
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FeedItem"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +234,178 @@ components:
       required:
         - status
 
+    Barangay:
+      type: object
+      required: [id, name, city, province]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        city:
+          type: string
+        province:
+          type: string
+        address:
+          type: ["string", "null"]
+        lat:
+          type: ["number", "null"]
+        lng:
+          type: ["number", "null"]
+        serviceCount:
+          type: integer
+        createdAt:
+          type: string
+
+    BarangayInput:
+      type: object
+      required: [name, city, province]
+      properties:
+        name:
+          type: string
+        city:
+          type: string
+        province:
+          type: string
+        address:
+          type: string
+        lat:
+          type: number
+        lng:
+          type: number
+
+    Service:
+      type: object
+      required: [id, barangayId, name, category]
+      properties:
+        id:
+          type: integer
+        barangayId:
+          type: integer
+        name:
+          type: string
+        category:
+          type: string
+          description: "e.g. clearance, id, permit, certificate"
+        description:
+          type: ["string", "null"]
+        operatingHours:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    ServiceWithStatus:
+      type: object
+      required: [id, barangayId, name, category, barangayName, barangayCity]
+      properties:
+        id:
+          type: integer
+        barangayId:
+          type: integer
+        barangayName:
+          type: string
+        barangayCity:
+          type: string
+        name:
+          type: string
+        category:
+          type: string
+        description:
+          type: ["string", "null"]
+        operatingHours:
+          type: ["string", "null"]
+        latestStatus:
+          type: ["string", "null"]
+          description: "online | offline | fast | slow | closed"
+        latestWaitMinutes:
+          type: ["integer", "null"]
+        latestReportedAt:
+          type: ["string", "null"]
+        reportCount:
+          type: integer
+        createdAt:
+          type: string
+
+    StatusReport:
+      type: object
+      required: [id, serviceId, status, reportedAt]
+      properties:
+        id:
+          type: integer
+        serviceId:
+          type: integer
+        serviceName:
+          type: string
+        barangayName:
+          type: string
+        status:
+          type: string
+          description: "online | offline | fast | slow | closed"
+        waitMinutes:
+          type: ["integer", "null"]
+        note:
+          type: ["string", "null"]
+        reporterName:
+          type: ["string", "null"]
+        reportedAt:
+          type: string
+
+    StatusReportInput:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          description: "online | offline | fast | slow | closed"
+        waitMinutes:
+          type: integer
+        note:
+          type: string
+        reporterName:
+          type: string
+
+    Summary:
+      type: object
+      required: [totalBarangays, totalServices, totalReports, onlineCount, offlineCount, slowCount, fastCount, closedCount]
+      properties:
+        totalBarangays:
+          type: integer
+        totalServices:
+          type: integer
+        totalReports:
+          type: integer
+        onlineCount:
+          type: integer
+        offlineCount:
+          type: integer
+        slowCount:
+          type: integer
+        fastCount:
+          type: integer
+        closedCount:
+          type: integer
+
+    FeedItem:
+      type: object
+      required: [id, serviceId, serviceName, barangayName, barangayCity, status, reportedAt]
+      properties:
+        id:
+          type: integer
+        serviceId:
+          type: integer
+        serviceName:
+          type: string
+        barangayName:
+          type: string
+        barangayCity:
+          type: string
+        status:
+          type: string
+        waitMinutes:
+          type: ["integer", "null"]
+        note:
+          type: ["string", "null"]
+        reporterName:
+          type: ["string", "null"]
+        reportedAt:
+          type: string
