@@ -2,120 +2,145 @@ import { useParams } from "wouter";
 import { Link } from "wouter";
 import { useGetBarangay, useListBarangayServices, getGetBarangayQueryKey, getListBarangayServicesQueryKey } from "@workspace/api-client-react";
 import { StatusBadge } from "@/components/status-badge";
-import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { MapPin, ArrowLeft, Clock, FileText, ChevronRight } from "lucide-react";
+import { MapPin, ArrowLeft, Clock, FileText, ChevronRight, Building2, ClipboardList } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
+
+const CATEGORY_COLORS: Record<string, string> = {
+  clearance: "bg-blue-50 text-blue-700",
+  id: "bg-violet-50 text-violet-700",
+  permit: "bg-amber-50 text-amber-700",
+  certificate: "bg-emerald-50 text-emerald-700",
+};
 
 export default function BarangayDetail() {
   const params = useParams();
   const barangayId = parseInt(params.id || "0", 10);
 
-  const { data: barangay, isLoading: isLoadingBarangay } = useGetBarangay(barangayId, { 
-    query: { enabled: !!barangayId, queryKey: getGetBarangayQueryKey(barangayId) } 
+  const { data: barangay, isLoading: isLoadingBarangay } = useGetBarangay(barangayId, {
+    query: { enabled: !!barangayId, queryKey: getGetBarangayQueryKey(barangayId) }
   });
-  
+
   const { data: services, isLoading: isLoadingServices } = useListBarangayServices(barangayId, {
     query: { enabled: !!barangayId, queryKey: getListBarangayServicesQueryKey(barangayId) }
   });
 
   return (
     <div className="space-y-8 animate-in fade-in duration-300">
-      <div>
-        <Link href="/barangays" className="inline-flex items-center text-sm font-medium text-muted-foreground hover:text-foreground mb-4 transition-colors">
-          <ArrowLeft className="w-4 h-4 mr-1" />
-          Back to Directory
-        </Link>
+      <Link href="/barangays" className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors">
+        <ArrowLeft className="w-4 h-4" />
+        Back to Directory
+      </Link>
 
-        {isLoadingBarangay ? (
-          <div className="space-y-3">
-            <Skeleton className="h-10 w-3/4 max-w-md" />
-            <Skeleton className="h-5 w-1/2" />
-          </div>
-        ) : barangay ? (
-          <div className="space-y-4">
-            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">{barangay.name}</h1>
-            <div className="flex flex-col sm:flex-row gap-3 sm:gap-6 text-muted-foreground">
-              <div className="flex items-start gap-2">
-                <MapPin className="w-5 h-5 shrink-0 text-primary" />
+      {/* Barangay header card */}
+      {isLoadingBarangay ? (
+        <div className="space-y-3">
+          <Skeleton className="h-48 w-full rounded-3xl" />
+        </div>
+      ) : barangay ? (
+        <div className="bg-gradient-to-br from-blue-700 via-blue-600 to-indigo-700 text-white rounded-3xl p-8 md:p-10 shadow-xl relative overflow-hidden">
+          <div className="hero-pattern absolute inset-0 pointer-events-none" />
+          <div className="absolute -top-10 -right-10 w-52 h-52 bg-white/10 rounded-full blur-2xl pointer-events-none" />
+          <div className="relative z-10 flex items-start gap-5">
+            <div className="w-14 h-14 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/25 flex items-center justify-center shrink-0 shadow-lg">
+              <Building2 className="w-7 h-7 text-white" />
+            </div>
+            <div className="space-y-2">
+              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
+                {barangay.name}
+              </h1>
+              <div className="flex items-center gap-2 text-blue-100 text-sm font-medium">
+                <MapPin className="w-4 h-4 shrink-0" />
                 <span>
-                  {barangay.address && <span className="block">{barangay.address}</span>}
-                  <span>{barangay.city}, {barangay.province}</span>
+                  {barangay.address && <>{barangay.address} &middot; </>}
+                  {barangay.city}, {barangay.province}
                 </span>
+              </div>
+              <div className="flex items-center gap-1.5 text-blue-200 text-xs font-semibold pt-1">
+                <ClipboardList className="w-3.5 h-3.5" />
+                {barangay.serviceCount} services available
               </div>
             </div>
           </div>
-        ) : (
-          <h1 className="text-2xl font-bold">Barangay not found</h1>
-        )}
-      </div>
+        </div>
+      ) : (
+        <div className="text-center py-12">
+          <h1 className="text-2xl font-bold text-foreground">Barangay not found</h1>
+        </div>
+      )}
 
+      {/* Services */}
       <div className="space-y-4">
-        <h2 className="text-xl font-bold tracking-tight border-b pb-2">Available Services</h2>
-        
-        <div className="grid grid-cols-1 gap-4">
+        <h2 className="text-xl font-extrabold tracking-tight">Available Services</h2>
+
+        <div className="grid grid-cols-1 gap-3">
           {isLoadingServices ? (
             Array.from({ length: 4 }).map((_, i) => (
-              <Skeleton key={i} className="h-32 w-full rounded-xl" />
+              <Skeleton key={i} className="h-32 w-full rounded-2xl" />
             ))
           ) : services && services.length > 0 ? (
             services.map((service) => (
-              <Link key={service.id} href={`/services/${service.id}`}>
-                <Card className="hover:border-primary/50 transition-all hover:shadow-md cursor-pointer group bg-card">
-                  <CardContent className="p-5 sm:p-6">
+              <Link key={service.id} href={`/services/${service.id}`} data-testid={`card-service-${service.id}`}>
+                <div className="group bg-white border border-border rounded-2xl shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer overflow-hidden flex">
+                  {/* Status bar */}
+                  <div className={`w-1.5 shrink-0 ${
+                    service.latestStatus === "fast" ? "bg-emerald-500" :
+                    service.latestStatus === "online" ? "bg-blue-500" :
+                    service.latestStatus === "slow" ? "bg-amber-500" :
+                    service.latestStatus === "offline" ? "bg-red-500" :
+                    service.latestStatus === "closed" ? "bg-slate-400" :
+                    "bg-border"
+                  }`} />
+                  <div className="flex-1 p-5">
                     <div className="flex flex-col sm:flex-row justify-between gap-4">
-                      <div className="space-y-2 flex-1 min-w-0">
-                        <div className="flex items-center gap-2 mb-1">
-                          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground bg-muted px-2 py-0.5 rounded">
-                            {service.category}
-                          </span>
-                        </div>
-                        <h3 className="font-semibold text-lg group-hover:text-primary transition-colors">{service.name}</h3>
+                      <div className="space-y-1.5 flex-1 min-w-0">
+                        <span className={`inline-block text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-md ${CATEGORY_COLORS[service.category] || "bg-muted text-muted-foreground"}`}>
+                          {service.category}
+                        </span>
+                        <h3 className="font-bold text-lg group-hover:text-primary transition-colors leading-tight">
+                          {service.name}
+                        </h3>
                         {service.description && (
-                          <p className="text-sm text-muted-foreground line-clamp-2">
-                            {service.description}
-                          </p>
+                          <p className="text-sm text-muted-foreground line-clamp-1">{service.description}</p>
                         )}
                         {service.operatingHours && (
-                          <div className="flex items-center gap-1.5 text-sm text-muted-foreground mt-2">
-                            <Clock className="w-4 h-4 shrink-0" />
-                            <span>{service.operatingHours}</span>
+                          <div className="flex items-center gap-1.5 text-xs text-muted-foreground font-medium">
+                            <Clock className="w-3.5 h-3.5 shrink-0" />
+                            {service.operatingHours}
                           </div>
                         )}
                       </div>
-                      
-                      <div className="flex flex-row sm:flex-col items-center sm:items-end justify-between sm:justify-start gap-3 shrink-0 pt-4 sm:pt-0 border-t sm:border-0 border-border/50">
-                        <StatusBadge status={service.latestStatus} className="text-sm px-3 py-1" />
-                        
+
+                      <div className="flex flex-row sm:flex-col items-center sm:items-end justify-between sm:justify-start gap-3 shrink-0">
+                        <StatusBadge status={service.latestStatus} />
                         {service.latestWaitMinutes && (
-                          <span className="text-sm font-medium bg-muted px-2.5 py-1 rounded-md flex items-center gap-1.5">
-                            <Clock className="w-3.5 h-3.5" />
-                            ~{service.latestWaitMinutes} min wait
+                          <span className="text-xs font-bold bg-muted text-foreground px-2.5 py-1 rounded-full flex items-center gap-1">
+                            <Clock className="w-3 h-3" />
+                            ~{service.latestWaitMinutes} min
                           </span>
                         )}
-                        
-                        <div className="text-xs text-muted-foreground text-right mt-auto hidden sm:block">
-                          {service.latestReportedAt ? (
-                            `Updated ${formatDistanceToNow(new Date(service.latestReportedAt), { addSuffix: true })}`
-                          ) : (
-                            "No recent updates"
-                          )}
-                        </div>
-                        <ChevronRight className="w-5 h-5 text-muted-foreground sm:hidden" />
+                        {service.latestReportedAt ? (
+                          <span className="text-xs text-muted-foreground hidden sm:block">
+                            {formatDistanceToNow(new Date(service.latestReportedAt), { addSuffix: true })}
+                          </span>
+                        ) : (
+                          <span className="text-xs text-muted-foreground hidden sm:block">No updates yet</span>
+                        )}
+                        <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-0.5 transition-all sm:hidden" />
                       </div>
                     </div>
-                  </CardContent>
-                </Card>
+                  </div>
+                </div>
               </Link>
             ))
           ) : (
-            <Card className="bg-muted/30 border-dashed">
-              <CardContent className="p-10 flex flex-col items-center justify-center text-center space-y-3">
-                <FileText className="w-10 h-10 text-muted-foreground/50" />
-                <p className="text-muted-foreground font-medium">No services listed</p>
-                <p className="text-sm text-muted-foreground">Check back later or contact the barangay hall directly.</p>
-              </CardContent>
-            </Card>
+            <div className="bg-white border border-dashed border-border rounded-2xl p-12 text-center space-y-3">
+              <div className="w-14 h-14 rounded-2xl bg-muted mx-auto flex items-center justify-center">
+                <FileText className="w-7 h-7 text-muted-foreground/40" />
+              </div>
+              <p className="font-bold text-foreground">No services listed</p>
+              <p className="text-sm text-muted-foreground">Check back later or contact the barangay hall directly.</p>
+            </div>
           )}
         </div>
       </div>

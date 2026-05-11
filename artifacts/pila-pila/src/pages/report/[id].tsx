@@ -8,9 +8,8 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDes
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { ArrowLeft, Loader2, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, Loader2, CheckCircle2, Zap, Wifi, TrendingDown, WifiOff, Moon } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 const reportSchema = z.object({
@@ -23,6 +22,54 @@ const reportSchema = z.object({
 });
 
 type ReportFormValues = z.infer<typeof reportSchema>;
+
+const STATUSES = [
+  {
+    value: "fast",
+    label: "Fast",
+    desc: "Moving quickly, short wait",
+    icon: Zap,
+    activeClass: "border-emerald-500 bg-emerald-50 ring-2 ring-emerald-200",
+    iconColor: "text-emerald-600",
+    dotColor: "bg-emerald-500",
+  },
+  {
+    value: "online",
+    label: "Normal",
+    desc: "Standard pace, regular wait",
+    icon: Wifi,
+    activeClass: "border-blue-500 bg-blue-50 ring-2 ring-blue-200",
+    iconColor: "text-blue-600",
+    dotColor: "bg-blue-500",
+  },
+  {
+    value: "slow",
+    label: "Slow",
+    desc: "Long lines, bring patience",
+    icon: TrendingDown,
+    activeClass: "border-amber-500 bg-amber-50 ring-2 ring-amber-200",
+    iconColor: "text-amber-600",
+    dotColor: "bg-amber-500",
+  },
+  {
+    value: "offline",
+    label: "Offline",
+    desc: "System is down",
+    icon: WifiOff,
+    activeClass: "border-red-500 bg-red-50 ring-2 ring-red-200",
+    iconColor: "text-red-600",
+    dotColor: "bg-red-500",
+  },
+  {
+    value: "closed",
+    label: "Closed",
+    desc: "Not operating today",
+    icon: Moon,
+    activeClass: "border-slate-500 bg-slate-50 ring-2 ring-slate-200",
+    iconColor: "text-slate-600",
+    dotColor: "bg-slate-500",
+  },
+];
 
 export default function ReportStatus() {
   const [, setLocation] = useLocation();
@@ -53,17 +100,13 @@ export default function ReportStatus() {
       {
         onSuccess: () => {
           toast({
-            title: "Report submitted",
-            description: "Thank you for helping the community!",
+            title: "Report submitted!",
+            description: "Thank you for helping the community.",
           });
-          
-          // Invalidate related queries
           queryClient.invalidateQueries({ queryKey: getGetServiceQueryKey(serviceId) });
           queryClient.invalidateQueries({ queryKey: getListServiceReportsQueryKey(serviceId) });
           queryClient.invalidateQueries({ queryKey: getGetSummaryQueryKey() });
           queryClient.invalidateQueries({ queryKey: getGetActivityFeedQueryKey() });
-          
-          // Go back to service detail
           setLocation(`/services/${serviceId}`);
         },
         onError: () => {
@@ -77,156 +120,170 @@ export default function ReportStatus() {
     );
   }
 
-  const statuses = [
-    { value: "fast", label: "Fast", desc: "Moving quickly", color: "bg-teal-100 text-teal-800 border-teal-200" },
-    { value: "online", label: "Normal", desc: "Standard pace", color: "bg-green-100 text-green-800 border-green-200" },
-    { value: "slow", label: "Slow", desc: "Long lines", color: "bg-amber-100 text-amber-800 border-amber-200" },
-    { value: "offline", label: "Offline", desc: "System down", color: "bg-red-100 text-red-800 border-red-200" },
-    { value: "closed", label: "Closed", desc: "Not operating", color: "bg-gray-100 text-gray-800 border-gray-200" },
-  ];
-
   return (
-    <div className="max-w-2xl mx-auto space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-300">
-      <Button 
-        variant="ghost" 
+    <div className="max-w-2xl mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-300">
+      <Button
+        variant="ghost"
         onClick={() => setLocation(`/services/${serviceId}`)}
-        className="text-muted-foreground -ml-4"
+        className="text-muted-foreground -ml-2 rounded-xl"
+        data-testid="button-cancel"
       >
         <ArrowLeft className="w-4 h-4 mr-2" />
         Cancel
       </Button>
 
+      {/* Header */}
       <div className="space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight">Report Status</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight">Report Status</h1>
         {service && (
           <p className="text-muted-foreground text-lg">
-            Updating <span className="font-semibold text-foreground">{service.name}</span> at {service.barangayName}
+            Updating <span className="font-bold text-foreground">{service.name}</span>
+            <span className="text-muted-foreground font-normal"> at {service.barangayName}</span>
           </p>
         )}
       </div>
 
-      <Card className="border-primary/20 shadow-md">
-        <CardHeader className="bg-muted/30 border-b pb-4">
-          <CardTitle>What's the situation right now?</CardTitle>
-          <CardDescription>Your report helps others save time.</CardDescription>
-        </CardHeader>
-        <CardContent className="pt-6">
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-              
-              <FormField
-                control={form.control}
-                name="status"
-                render={({ field }) => (
-                  <FormItem className="space-y-3">
-                    <FormLabel className="text-base font-semibold">Current Status <span className="text-destructive">*</span></FormLabel>
-                    <FormControl>
-                      <RadioGroup
-                        onValueChange={field.onChange}
-                        defaultValue={field.value}
-                        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"
-                      >
-                        {statuses.map((status) => (
-                          <FormItem key={status.value}>
-                            <FormControl>
-                              <RadioGroupItem value={status.value} className="sr-only" />
-                            </FormControl>
-                            <FormLabel 
-                              className={`
-                                flex flex-col items-center justify-center rounded-xl border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground cursor-pointer transition-all
-                                ${field.value === status.value ? `border-primary bg-primary/5 ring-2 ring-primary/20` : ''}
-                              `}
-                            >
-                              <div className={`px-3 py-1 rounded-full text-sm font-bold mb-2 border ${status.color}`}>
-                                {status.label}
-                              </div>
-                              <span className="text-xs text-muted-foreground font-normal">{status.desc}</span>
-                              {field.value === status.value && (
-                                <CheckCircle2 className="w-5 h-5 text-primary absolute top-3 right-3" />
-                              )}
-                            </FormLabel>
-                          </FormItem>
-                        ))}
-                      </RadioGroup>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-border/50">
-                <FormField
-                  control={form.control}
-                  name="waitMinutes"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-base font-semibold">Wait Time (optional)</FormLabel>
-                      <FormDescription>Estimated wait in minutes</FormDescription>
-                      <FormControl>
-                        <Input type="number" placeholder="e.g. 45" className="h-12 text-lg" {...field} value={field.value ?? ""} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+          {/* Status picker */}
+          <FormField
+            control={form.control}
+            name="status"
+            render={({ field }) => (
+              <FormItem className="space-y-3">
+                <FormLabel className="text-base font-bold">
+                  What's the situation right now? <span className="text-destructive">*</span>
+                </FormLabel>
+                <FormControl>
+                  <RadioGroup
+                    onValueChange={field.onChange}
+                    defaultValue={field.value}
+                    className="grid grid-cols-1 sm:grid-cols-2 gap-3"
+                    data-testid="radio-status"
+                  >
+                    {STATUSES.map((s) => {
+                      const Icon = s.icon;
+                      const isSelected = field.value === s.value;
+                      return (
+                        <FormItem key={s.value}>
+                          <FormControl>
+                            <RadioGroupItem value={s.value} className="sr-only" />
+                          </FormControl>
+                          <FormLabel
+                            className={`
+                              relative flex items-center gap-4 rounded-2xl border-2 bg-white p-4 cursor-pointer transition-all hover:border-muted-foreground/30
+                              ${isSelected ? s.activeClass : "border-border hover:bg-accent/30"}
+                            `}
+                            data-testid={`label-status-${s.value}`}
+                          >
+                            <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${isSelected ? "bg-white shadow-sm" : "bg-muted"}`}>
+                              <Icon className={`w-5 h-5 ${isSelected ? s.iconColor : "text-muted-foreground"}`} />
+                            </div>
+                            <div className="flex-1">
+                              <p className={`font-bold text-sm ${isSelected ? "text-foreground" : "text-foreground"}`}>
+                                {s.label}
+                              </p>
+                              <p className="text-xs text-muted-foreground font-normal mt-0.5">{s.desc}</p>
+                            </div>
+                            {isSelected && (
+                              <CheckCircle2 className={`w-5 h-5 shrink-0 ${s.iconColor}`} />
+                            )}
+                          </FormLabel>
+                        </FormItem>
+                      );
+                    })}
+                  </RadioGroup>
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
 
-                <FormField
-                  control={form.control}
-                  name="reporterName"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-base font-semibold">Your Name (optional)</FormLabel>
-                      <FormDescription>Leave blank to post anonymously</FormDescription>
-                      <FormControl>
-                        <Input placeholder="Juan Dela Cruz" className="h-12 text-lg" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
+          {/* Wait time + name */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-2 border-t border-border/50">
+            <FormField
+              control={form.control}
+              name="waitMinutes"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="font-bold">Wait Time <span className="font-normal text-muted-foreground">(optional)</span></FormLabel>
+                  <FormDescription>Estimated wait in minutes</FormDescription>
+                  <FormControl>
+                    <Input
+                      type="number"
+                      placeholder="e.g. 45"
+                      className="h-12 text-base rounded-xl bg-white"
+                      data-testid="input-wait-minutes"
+                      {...field}
+                      value={field.value ?? ""}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="reporterName"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="font-bold">Your Name <span className="font-normal text-muted-foreground">(optional)</span></FormLabel>
+                  <FormDescription>Leave blank to stay anonymous</FormDescription>
+                  <FormControl>
+                    <Input
+                      placeholder="Juan Dela Cruz"
+                      className="h-12 text-base rounded-xl bg-white"
+                      data-testid="input-reporter-name"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
 
-              <FormField
-                control={form.control}
-                name="note"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-base font-semibold">Additional Notes (optional)</FormLabel>
-                    <FormDescription>Any helpful details for others</FormDescription>
-                    <FormControl>
-                      <Textarea 
-                        placeholder="e.g. 'Cutoff is at 3PM today' or 'System is offline but they are accepting manual forms'" 
-                        className="resize-none" 
-                        rows={3}
-                        {...field} 
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+          {/* Note */}
+          <FormField
+            control={form.control}
+            name="note"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel className="font-bold">Additional Notes <span className="font-normal text-muted-foreground">(optional)</span></FormLabel>
+                <FormDescription>Any helpful info for others heading there</FormDescription>
+                <FormControl>
+                  <Textarea
+                    placeholder="e.g. 'Cutoff is 3PM today' or 'System offline but accepting manual forms'"
+                    className="resize-none rounded-xl bg-white text-base"
+                    rows={3}
+                    data-testid="textarea-note"
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
 
-              <div className="pt-6">
-                <Button 
-                  type="submit" 
-                  size="lg" 
-                  className="w-full h-14 text-lg font-bold rounded-xl"
-                  disabled={submitReport.isPending}
-                >
-                  {submitReport.isPending ? (
-                    <>
-                      <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                      Submitting...
-                    </>
-                  ) : (
-                    "Submit Report"
-                  )}
-                </Button>
-              </div>
-            </form>
-          </Form>
-        </CardContent>
-      </Card>
+          <Button
+            type="submit"
+            size="lg"
+            className="w-full h-14 text-base font-bold rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 border-0 shadow-lg hover:shadow-xl transition-all"
+            disabled={submitReport.isPending}
+            data-testid="button-submit"
+          >
+            {submitReport.isPending ? (
+              <>
+                <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                Submitting...
+              </>
+            ) : (
+              "Submit Report"
+            )}
+          </Button>
+        </form>
+      </Form>
     </div>
   );
 }

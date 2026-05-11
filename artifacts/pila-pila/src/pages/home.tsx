@@ -1,8 +1,7 @@
 import { Link } from "wouter";
 import { useGetSummary, useGetActivityFeed } from "@workspace/api-client-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { StatusBadge } from "@/components/status-badge";
-import { MapPin, Clock, Search, ChevronRight } from "lucide-react";
+import { StatusBadge, StatusDot } from "@/components/status-badge";
+import { MapPin, Clock, Search, ArrowRight, Users, Building2, ClipboardList, TrendingUp } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatDistanceToNow } from "date-fns";
 
@@ -11,137 +10,190 @@ export default function Home() {
   const { data: feed, isLoading: isLoadingFeed } = useGetActivityFeed();
 
   return (
-    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      
-      {/* Hero / Command Center */}
-      <section className="bg-primary text-primary-foreground rounded-2xl p-6 md:p-10 shadow-lg relative overflow-hidden">
-        <div className="relative z-10 space-y-4 max-w-2xl">
-          <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight">
-            Check the line before you leave.
+    <div className="space-y-10 animate-in fade-in slide-in-from-bottom-4 duration-500">
+
+      {/* Hero */}
+      <section className="relative rounded-3xl overflow-hidden shadow-xl bg-gradient-to-br from-blue-700 via-blue-600 to-indigo-700 text-white">
+        <div className="hero-pattern absolute inset-0 pointer-events-none" />
+        {/* Decorative blobs */}
+        <div className="absolute -top-20 -right-20 w-80 h-80 bg-white/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-16 -left-10 w-56 h-56 bg-indigo-400/20 rounded-full blur-2xl pointer-events-none" />
+
+        <div className="relative z-10 px-8 py-12 md:px-14 md:py-16 max-w-2xl">
+          <div className="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm border border-white/20 rounded-full px-3.5 py-1.5 text-sm font-semibold mb-6">
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
+            </span>
+            Live community reports
+          </div>
+          <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1] mb-4">
+            Check the line<br />
+            <span className="text-amber-300">before you leave.</span>
           </h1>
-          <p className="text-primary-foreground/90 text-lg md:text-xl">
-            Real-time status updates for Barangay Halls and LGU services, powered by the community.
+          <p className="text-blue-100 text-lg md:text-xl leading-relaxed mb-8">
+            Real-time, crowdsourced wait times and service status for Barangay Halls and LGU offices across the Philippines.
           </p>
-          <div className="pt-4 flex flex-col sm:flex-row gap-3">
-            <Link href="/barangays" className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-background text-primary hover:bg-background/90 h-11 px-8 shadow-sm">
-              <Search className="mr-2 h-4 w-4" />
+          <div className="flex flex-col sm:flex-row gap-3">
+            <Link
+              href="/barangays"
+              className="inline-flex items-center justify-center gap-2 bg-white text-blue-700 font-bold rounded-xl px-7 py-3.5 text-base shadow-lg hover:bg-blue-50 transition-all hover:shadow-xl hover:-translate-y-0.5"
+              data-testid="hero-cta"
+            >
+              <Search className="w-4 h-4" />
               Find your Barangay
+            </Link>
+            <Link
+              href="/barangays"
+              className="inline-flex items-center justify-center gap-2 bg-white/10 backdrop-blur-sm border border-white/25 text-white font-semibold rounded-xl px-7 py-3.5 text-base hover:bg-white/20 transition-all"
+            >
+              View all services
+              <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
         </div>
-        {/* Decorative background element */}
-        <div className="absolute top-0 right-0 -translate-y-1/4 translate-x-1/4 w-96 h-96 bg-white/10 rounded-full blur-3xl pointer-events-none" />
       </section>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        
-        {/* Summary Stats */}
-        <div className="md:col-span-1 space-y-6">
-          <div>
-            <h2 className="text-xl font-bold mb-4 tracking-tight">System Status</h2>
-            {isLoadingSummary ? (
-              <div className="space-y-4">
-                <Skeleton className="h-24 w-full rounded-xl" />
-                <Skeleton className="h-24 w-full rounded-xl" />
+      {/* Stats Row */}
+      {isLoadingSummary ? (
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-28 rounded-2xl" />)}
+        </div>
+      ) : summary && (
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="bg-white rounded-2xl border border-border shadow-sm p-5 flex flex-col gap-3">
+            <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center">
+              <Building2 className="w-5 h-5 text-blue-600" />
+            </div>
+            <div>
+              <p className="text-3xl font-extrabold text-foreground">{summary.totalBarangays}</p>
+              <p className="text-xs text-muted-foreground font-semibold uppercase tracking-wider mt-0.5">Barangays</p>
+            </div>
+          </div>
+          <div className="bg-white rounded-2xl border border-border shadow-sm p-5 flex flex-col gap-3">
+            <div className="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center">
+              <ClipboardList className="w-5 h-5 text-indigo-600" />
+            </div>
+            <div>
+              <p className="text-3xl font-extrabold text-foreground">{summary.totalServices}</p>
+              <p className="text-xs text-muted-foreground font-semibold uppercase tracking-wider mt-0.5">Services</p>
+            </div>
+          </div>
+          <div className="bg-white rounded-2xl border border-border shadow-sm p-5 flex flex-col gap-3">
+            <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center">
+              <Users className="w-5 h-5 text-emerald-600" />
+            </div>
+            <div>
+              <p className="text-3xl font-extrabold text-foreground">{summary.totalReports}</p>
+              <p className="text-xs text-muted-foreground font-semibold uppercase tracking-wider mt-0.5">Reports</p>
+            </div>
+          </div>
+          <div className="bg-white rounded-2xl border border-border shadow-sm p-5 flex flex-col gap-3">
+            <div className="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center">
+              <TrendingUp className="w-5 h-5 text-amber-600" />
+            </div>
+            <div>
+              <div className="flex flex-wrap gap-1.5 mb-1">
+                {summary.fastCount > 0 && (
+                  <span className="text-xs font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded-md">{summary.fastCount} Fast</span>
+                )}
+                {summary.onlineCount > 0 && (
+                  <span className="text-xs font-bold text-blue-700 bg-blue-100 px-1.5 py-0.5 rounded-md">{summary.onlineCount} Normal</span>
+                )}
+                {summary.slowCount > 0 && (
+                  <span className="text-xs font-bold text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded-md">{summary.slowCount} Slow</span>
+                )}
+                {summary.offlineCount > 0 && (
+                  <span className="text-xs font-bold text-red-700 bg-red-100 px-1.5 py-0.5 rounded-md">{summary.offlineCount} Down</span>
+                )}
+                {summary.closedCount > 0 && (
+                  <span className="text-xs font-bold text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded-md">{summary.closedCount} Closed</span>
+                )}
               </div>
-            ) : summary ? (
-              <div className="grid grid-cols-2 gap-3">
-                <Card className="shadow-sm border-none bg-card hover-elevate">
-                  <CardContent className="p-4 flex flex-col items-center justify-center text-center space-y-1">
-                    <span className="text-3xl font-bold text-primary">{summary.totalBarangays}</span>
-                    <span className="text-xs text-muted-foreground uppercase font-medium tracking-wider">Barangays</span>
-                  </CardContent>
-                </Card>
-                <Card className="shadow-sm border-none bg-card hover-elevate">
-                  <CardContent className="p-4 flex flex-col items-center justify-center text-center space-y-1">
-                    <span className="text-3xl font-bold text-primary">{summary.totalServices}</span>
-                    <span className="text-xs text-muted-foreground uppercase font-medium tracking-wider">Services</span>
-                  </CardContent>
-                </Card>
-                <Card className="shadow-sm border-none bg-card hover-elevate col-span-2">
-                  <CardContent className="p-4 flex items-center justify-between">
-                    <div className="space-y-1 text-left">
-                      <span className="text-2xl font-bold text-primary">{summary.totalReports}</span>
-                      <p className="text-xs text-muted-foreground uppercase font-medium tracking-wider">Total Reports</p>
-                    </div>
-                    <div className="flex gap-1.5 flex-wrap justify-end max-w-[50%]">
-                      {summary.onlineCount > 0 && <span className="w-3 h-3 rounded-full bg-green-500" title={`${summary.onlineCount} Online`} />}
-                      {summary.fastCount > 0 && <span className="w-3 h-3 rounded-full bg-teal-500" title={`${summary.fastCount} Fast`} />}
-                      {summary.slowCount > 0 && <span className="w-3 h-3 rounded-full bg-amber-500" title={`${summary.slowCount} Slow`} />}
-                      {summary.offlineCount > 0 && <span className="w-3 h-3 rounded-full bg-red-500" title={`${summary.offlineCount} Offline`} />}
-                      {summary.closedCount > 0 && <span className="w-3 h-3 rounded-full bg-gray-400" title={`${summary.closedCount} Closed`} />}
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
-            ) : null}
+              <p className="text-xs text-muted-foreground font-semibold uppercase tracking-wider">Live Status</p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Activity Feed */}
+      <div className="space-y-5">
+        <div className="flex items-center justify-between">
+          <h2 className="text-2xl font-extrabold tracking-tight">Live Updates</h2>
+          <div className="flex items-center gap-2 text-xs font-bold text-muted-foreground bg-white border border-border rounded-full px-3 py-1.5 shadow-sm">
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
+            </span>
+            Real-time
           </div>
         </div>
 
-        {/* Activity Feed */}
-        <div className="md:col-span-2 space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xl font-bold tracking-tight">Live Updates</h2>
-            <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-              <span className="relative flex h-2.5 w-2.5">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-primary"></span>
-              </span>
-              Real-time
+        <div className="space-y-3">
+          {isLoadingFeed ? (
+            Array.from({ length: 5 }).map((_, i) => (
+              <Skeleton key={i} className="h-28 w-full rounded-2xl" />
+            ))
+          ) : feed && feed.length > 0 ? (
+            feed.map((item) => (
+              <Link key={item.id} href={`/services/${item.serviceId}`} data-testid={`feed-item-${item.id}`}>
+                <div className="group bg-white border border-border rounded-2xl shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer overflow-hidden flex">
+                  {/* Status accent bar */}
+                  <div className={`w-1.5 shrink-0 ${
+                    item.status === "fast" ? "bg-emerald-500" :
+                    item.status === "online" ? "bg-blue-500" :
+                    item.status === "slow" ? "bg-amber-500" :
+                    item.status === "offline" ? "bg-red-500" :
+                    "bg-slate-400"
+                  }`} />
+                  <div className="flex-1 p-4 sm:p-5">
+                    <div className="flex justify-between items-start gap-4">
+                      <div className="space-y-1 min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5 text-xs text-muted-foreground font-medium">
+                          <MapPin className="w-3 h-3 shrink-0" />
+                          <span className="truncate">{item.barangayName}, {item.barangayCity}</span>
+                        </div>
+                        <h3 className="font-bold text-base text-foreground group-hover:text-primary transition-colors truncate">
+                          {item.serviceName}
+                        </h3>
+                        {item.note && (
+                          <p className="text-sm text-muted-foreground italic line-clamp-1 mt-0.5">
+                            "{item.note}"
+                          </p>
+                        )}
+                      </div>
+                      <div className="flex flex-col items-end gap-2 shrink-0">
+                        <StatusBadge status={item.status} />
+                        {item.waitMinutes && (
+                          <span className="text-xs font-semibold bg-muted text-foreground px-2.5 py-1 rounded-full flex items-center gap-1">
+                            <Clock className="w-3 h-3" />
+                            {item.waitMinutes} min
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    <div className="mt-3 pt-2.5 border-t border-border/50 flex justify-between items-center text-xs text-muted-foreground">
+                      <span className="font-medium">
+                        {item.reporterName ? `by ${item.reporterName}` : "Anonymous"}
+                      </span>
+                      <span>{formatDistanceToNow(new Date(item.reportedAt), { addSuffix: true })}</span>
+                    </div>
+                  </div>
+                </div>
+              </Link>
+            ))
+          ) : (
+            <div className="bg-white border border-dashed border-border rounded-2xl p-12 text-center space-y-3">
+              <div className="w-14 h-14 rounded-2xl bg-muted mx-auto flex items-center justify-center">
+                <ClipboardList className="w-7 h-7 text-muted-foreground/50" />
+              </div>
+              <p className="font-bold text-foreground">No recent activity</p>
+              <p className="text-sm text-muted-foreground">Be the first to report a status today.</p>
+              <Link href="/barangays" className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary mt-2">
+                Find a service <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
             </div>
-          </div>
-          
-          <div className="space-y-3">
-            {isLoadingFeed ? (
-              Array.from({ length: 5 }).map((_, i) => (
-                <Skeleton key={i} className="h-28 w-full rounded-xl" />
-              ))
-            ) : feed && feed.length > 0 ? (
-              feed.map((item) => (
-                <Link key={item.id} href={`/services/${item.serviceId}`}>
-                  <Card className="transition-all hover:-translate-y-0.5 hover:shadow-md cursor-pointer border-muted/50 bg-card overflow-hidden">
-                    <CardContent className="p-4 sm:p-5">
-                      <div className="flex justify-between items-start gap-4">
-                        <div className="space-y-1 min-w-0 flex-1">
-                          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                            <MapPin className="w-3.5 h-3.5 shrink-0" />
-                            <span className="truncate">{item.barangayName}, {item.barangayCity}</span>
-                          </div>
-                          <h3 className="font-semibold text-base sm:text-lg truncate text-foreground">{item.serviceName}</h3>
-                          {item.note && (
-                            <p className="text-sm text-muted-foreground italic line-clamp-2 mt-2">
-                              "{item.note}"
-                            </p>
-                          )}
-                        </div>
-                        <div className="flex flex-col items-end gap-2 shrink-0">
-                          <StatusBadge status={item.status} />
-                          {item.waitMinutes && (
-                            <span className="text-xs font-medium bg-muted px-2 py-1 rounded-md text-foreground flex items-center gap-1">
-                              <Clock className="w-3 h-3" />
-                              {item.waitMinutes} min
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                      <div className="mt-4 pt-3 border-t border-border/50 flex justify-between items-center text-xs text-muted-foreground">
-                        <span>Reported by {item.reporterName || "Anonymous"}</span>
-                        <span>{formatDistanceToNow(new Date(item.reportedAt), { addSuffix: true })}</span>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </Link>
-              ))
-            ) : (
-              <Card className="bg-muted/30 border-dashed">
-                <CardContent className="p-10 flex flex-col items-center justify-center text-center space-y-3">
-                  <Activity className="w-10 h-10 text-muted-foreground/50" />
-                  <p className="text-muted-foreground font-medium">No recent activity</p>
-                  <p className="text-sm text-muted-foreground">Be the first to report a status today.</p>
-                </CardContent>
-              </Card>
-            )}
-          </div>
+          )}
         </div>
       </div>
     </div>
